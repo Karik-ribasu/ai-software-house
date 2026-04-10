@@ -33,6 +33,15 @@ A stack abaixo é **fixa**. Não substitua, não reinterprete e não troque por 
 - **Não** marcar issue de implementação como `Done` com mudanças só na working tree e sem commit na branch da task, salvo **bloqueio documentado** (ex.: ambiente sem Git).
 - Detalhe operacional canônico: `docs/workflow.md`, skills `.cursor/skills/planning-loop` e `.cursor/skills/development-loop`, quality gate e hooks em `.cursor/hooks/`.
 
+PADRÕES DE PROJETO E DECISÃO ARQUITETURAL (obrigatórios)
+Os agentes devem **identificar, selecionar e registrar** os padrões de projeto, arquitetura, testes e UI adequados ao contexto do projeto. **Não** aplique um catálogo fixo por moda, checklist ou preferência pessoal.
+
+- Escolha padrões a partir do domínio, complexidade, escala, segurança, UX, testabilidade, operação e restrições descritas no README/PROJECT.
+- Considere, quando fizer sentido, abordagens como **Clean Architecture**, **Hexagonal**, **DDD**, **CQRS**, **event-driven**, **Repository**, **Factory**, **Strategy**, **Singleton**, **TDD**, **BDD**, **Atomic Design**, **Design System**, entre outras.
+- Diferencie explicitamente: arquitetura de aplicação, modelagem de domínio, estratégia de testes, padrões de objeto/comportamento e padrões de UI.
+- Registre apenas os padrões **realmente adotados** e um racional curto para cada escolha.
+- Quando um padrão não se justificar, prefira a solução mais simples, explícita e de menor acoplamento.
+
 PADRÕES OFICIAIS DOS ARTEFATOS DO CURSOR (obrigatórios)
 Use cada artefato oficial do Cursor apenas para sua responsabilidade. Não misture conceitos.
 
@@ -55,6 +64,7 @@ Regras de negócio explícitas
 Integrações externas (APIs, serviços de terceiros)
 Público-alvo e contexto de uso
 Restrições técnicas ou de segurança mencionadas
+Padrões arquiteturais, de design, testes e UI que o contexto do projeto sugere, exige ou contraindica
 
 Para o restante deste documento, sempre que houver referência ao "README", leia como "README.md ou PROJECT.md quando o README não existir".
 
@@ -64,6 +74,15 @@ json{
   "project": {
     "name": "<nome do projeto>",
     "domain": "<domínio de negócio>",
+    "engineering_patterns": {
+      "selection_policy": "Escolher padrões conforme o contexto do projeto; não aplicar catálogo fixo",
+      "global": ["<ex.: Clean Architecture>", "<ex.: DDD>"],
+      "backend": ["<ex.: Hexagonal>", "<ex.: Repository>"],
+      "frontend": ["<ex.: Atomic Design>", "<ex.: Design System>"],
+      "testing": ["<ex.: TDD>", "<ex.: BDD>"],
+      "blockchain": ["<ex.: checks-effects-interactions>", "<ex.: pull over push>"],
+      "notes": "Liste apenas padrões realmente adotados e o porquê resumido"
+    },
     "stack": {
       "backend": {
         "language": "TypeScript + Fastify",
@@ -113,6 +132,8 @@ json{
 }
 O bloco `workflow` acima deve refletir o **Git por issue**: `issue_branch_required` e `commit_on_issue_branch_required_when_git` como `true` alinham o manifesto ao loop `/run` e ao bloco **Git — branch por task** no início deste documento.
 
+O bloco `project.engineering_patterns` é **obrigatório** e registra os padrões/paradigmas escolhidos para o projeto. Use esse bloco para capturar decisões como **Clean Architecture**, **DDD**, **TDD**, **Atomic Design**, **Singleton** ou alternativas equivalentes, sempre com base no contexto descrito no README/PROJECT. **Não** preencha com exemplos genéricos sem aderência ao domínio.
+
 Em `project.stack`, **cada** camada (`backend`, `frontend`, `database`, `cloud`, `cicd`, **`blockchain`**) deve ser **sempre** um objeto com `language` (string: linguagem, runtime, frameworks ou stack principal da camada) e `scalable_design_patterns` (array de strings: padrões arquiteturais ou operacionais que suportam crescimento — ex.: Hexagonal, event-driven, CQRS, cache-aside, read replicas). Para `backend`, `frontend`, `database`, `cloud`, `cicd` e **`blockchain`**, os valores de `language` devem refletir a **STACK FIXA DO PROJETO** (TypeScript + Fastify; TypeScript + Next.js; **Supabase**; **Solidity + Hardhat local + Base produção**; Railway; GitHub Actions + Docker + Terraform). Detalhe no `language` de `database` quais produtos Supabase o projeto usa (além do núcleo SQL), usando o README; se algo não estiver explícito, registre a suposição no relatório final do bootstrap.
 
 Inclua obrigatoriamente os agentes: backend, frontend, qa, devops, **blockchain** (Solidity / Hardhat / Base / segurança de contratos). Adicione designer, data, security, mobile conforme identificado no README.
@@ -123,6 +144,7 @@ Esse arquivo deve funcionar como instrução global legível para agentes. Inclu
 
 - Visão geral do projeto
 - Stack fixa e complementos vindos do README/PROJECT
+- Padrões arquiteturais, de design, testes e UI selecionados para o projeto, com racional curto e critérios de uso
 - Convenções de branch (uma branch por issue do Linear), commit na branch da task, registro de branch/SHA em `docs/reports/`, PR, lint, teste e coverage — alinhado ao bloco **Git — branch por task** no início deste documento e a `docs/workflow.md`
 - Comandos de entrada recomendados do repositório (`/run` como entrada principal, com modos `planning` e `development`, e `/orchestrator` para coordenação manual/pontual)
 - Relação entre `AGENTS.md`, `.cursor/rules/`, `.cursor/agents/`, `.cursor/skills/`, `.cursor/hooks.json` e `.github/workflows/`
@@ -167,7 +189,7 @@ Crie os seguintes arquivos:
 `.cursor/agents/orchestrator.md` — Orquestrador principal. Não implementa nada. Lê backlog do Linear, distribui tasks, monitora progresso, compila relatórios finais e fecha tasks.
 `.cursor/agents/backend.md` — Especialista em API, lógica de negócio, banco de dados, autenticação, performance de queries e segurança de endpoints.
 `.cursor/agents/frontend.md` — Especialista em UI/UX, componentes, gerenciamento de estado, integração com APIs, acessibilidade e responsividade.
-`.cursor/agents/qa.md` — Especialista em TDD, testes unitários, de integração e E2E. Responsável por definir critérios de qualidade e validar cobertura. Sempre trabalha antes dos demais.
+`.cursor/agents/qa.md` — Especialista em estratégia de testes do projeto (**TDD** quando selecionado no contexto), testes unitários, de integração e E2E. Responsável por definir critérios de qualidade e validar cobertura. Sempre trabalha antes dos demais.
 `.cursor/agents/devops.md` — Especialista em CI/CD, IaC, containers, secrets management, monitoramento, alertas e deploy.
 Crie obrigatoriamente: `.cursor/agents/blockchain.md` — especialista em **Solidity**, projetos **Hardhat** (rede local e testes), deploy e operações em **Base**, integração pontual com backend para depósitos, saques e batch payouts.
 Se identificados no projeto, crie também: `.cursor/agents/designer.md`, `.cursor/agents/data.md`, `.cursor/agents/security.md`, `.cursor/agents/mobile.md`.
@@ -527,25 +549,26 @@ CADA AGENTE RESPONSÁVEL:
 3. Atualize o status da task no Linear para "In Progress"
 4. Confirme setup local: dependências instaladas, variáveis de ambiente configuradas
 5. **Antes de entregar o slice ou encerrar o ciclo da issue:** `git add` / `git commit` na **branch desta issue**; mensagem Conventional; corpo com id do ticket (ex.: `SPO-41`). Planejadores e QA registram branch + SHA nos relatórios em `docs/reports/`.
-MÓDULO 3 — TDD: TESTES PRIMEIRO (Executado pelo QA Agent)
+MÓDULO 3 — ESTRATÉGIA DE TESTES ANTES DA IMPLEMENTAÇÃO (Executado pelo QA Agent)
 QA AGENT — OBRIGATÓRIO ANTES DE QUALQUER IMPLEMENTAÇÃO:
 1. Receba do orchestrator:
    - Descrição da task
    - Critérios de aceite
    - Regras de negócio da feature
-2. Escreva os testes unitários para todos os critérios de aceite
+2. Escreva a suíte inicial de validação para todos os critérios de aceite
    - Um teste por critério de aceite (mínimo)
    - Cubra casos de sucesso, erro e edge cases
    - Siga o padrão Arrange/Act/Assert
    - Use o padrão de nomenclatura: test_<comportamento>_quando_<condição>_deve_<resultado>
-3. Confirme que TODOS os testes estão falhando (red phase do TDD)
+3. Se `TDD` estiver selecionado em `project.engineering_patterns.testing`, confirme que os testes relevantes estão falhando antes da implementação (red phase)
    - SE algum teste passou sem implementação: revise o teste (pode estar incorreto)
+   - SE `TDD` **não** estiver selecionado para a task/projeto, registre no relatório do QA qual estratégia de validação antecede a implementação
 4. Commite os testes **na branch desta issue** com: test(qa): add unit tests for <feature> (corpo: referência ao ticket, ex. `SPO-32`)
 5. Notifique os agentes de implementação que podem iniciar o desenvolvimento
 6. Documente os cenários de teste em docs/features/<feature>.md
 MÓDULO 4 — IMPLEMENTAÇÃO PARALELA
 AGENTES DE IMPLEMENTAÇÃO (Backend, Frontend, DevOps, Blockchain):
-Executam em paralelo após sinal do QA Agent quando o escopo da task permitir; **issues de scaffold** podem ter o QA definindo apenas critérios de “smoke test”/validação de build até o TDD completo estar disponível.
+Executam em paralelo após sinal do QA Agent quando o escopo da task permitir; **issues de scaffold** podem ter o QA definindo apenas critérios de “smoke test”/validação de build até a estratégia completa de testes estar disponível.
 
 BLOCKCHAIN AGENT:
 1. Implemente seguindo `.cursor/rules/blockchain.mdc` e `.cursor/rules/global.mdc`.
@@ -556,9 +579,9 @@ BLOCKCHAIN AGENT:
 
 BACKEND AGENT:
 1. Implemente seguindo .cursor/rules/backend.mdc
-2. A cada função/método implementado, execute os testes unitários do QA
-3. Implemente apenas o suficiente para os testes passarem (green phase)
-4. Refatore mantendo os testes verdes (refactor phase)
+2. A cada função/método implementado, execute os testes definidos pelo QA
+3. Se `TDD` estiver selecionado para a task/projeto, implemente apenas o suficiente para os testes passarem (green phase)
+4. Refatore mantendo os testes verdes quando `TDD` estiver em uso; nos demais casos, preserve a suíte do QA e o comportamento aceito
 5. Garanta:
    - Tratamento de erros em todos os endpoints
    - Logging estruturado em operações críticas
