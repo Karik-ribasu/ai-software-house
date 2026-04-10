@@ -5,7 +5,7 @@
 **Data**: `2026-04-10`  
 **Duração**: `1 ciclo /run`  
 **Branch**: `chore/SPO-42/monorepo-ci-docker-env-baseline`  
-**SHA**: `pending post-commit update`
+**SHA**: `6b13980`
 
 ## O que foi feito
 
