@@ -1,0 +1,25 @@
+{
+  "name": "spot3-monorepo",
+  "private": true,
+  "description": "Spot3 — streaming + custody MVP (see PROJECT.md)",
+  "workspaces": [
+    "dev/shared",
+    "dev/server-core",
+    "dev/webapp",
+    "dev/contracts"
+  ],
+  "scripts": {
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "ci": "npm run lint && npm run test && npm run build",
+    "docker:server-core:build": "docker build -f dev/server-core/Dockerfile .",
+    "docker:test:up": "docker compose -f docker-compose.test.yml up -d --build",
+    "docker:test:down": "docker compose -f docker-compose.test.yml down -v --remove-orphans",
+    "docker:test:logs": "docker compose -f docker-compose.test.yml logs --no-color"
+  },
+  "engines": {
+    "node": "^20.19.0",
+    "npm": ">=10"
+  }
+}
