@@ -1,0 +1,19 @@
+{
+  "slug": "playback-streaming",
+  "title": "Playback streaming",
+  "objective": "Registrar sessões de playback (início em play, fim em pause/end) sem blockchain.",
+  "business_rules": [
+    "RN-001: Uma sessão ativa por política de concorrência do MVP (ver anti-fraude).",
+    "RN-002: Timestamps confiáveis server-side."
+  ],
+  "acceptance_criteria": [
+    "CA-001: API cria e encerra sessão idempotentemente.",
+    "CA-002: Nenhuma chamada on-chain no fluxo."
+  ],
+  "status": "Backlog",
+  "agents": [
+    "backend",
+    "frontend",
+    "qa"
+  ]
+}

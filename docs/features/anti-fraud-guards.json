@@ -1,0 +1,20 @@
+{
+  "slug": "anti-fraud-guards",
+  "title": "Anti-fraud guards",
+  "objective": "Mitigar abuso de playback e skips no MVP.",
+  "business_rules": [
+    "RN-070: Duração mínima; ignorar skips rápidos.",
+    "RN-071: Limitar concorrência de sessões por usuário.",
+    "RN-072: Mitigar loop da mesma track."
+  ],
+  "acceptance_criteria": [
+    "CA-070: Regras cobertas por testes.",
+    "CA-071: UX clara quando bloqueado."
+  ],
+  "status": "Backlog",
+  "agents": [
+    "backend",
+    "frontend",
+    "qa"
+  ]
+}

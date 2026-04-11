@@ -2,44 +2,43 @@
 
 ## Objetivo
 
-Permitir depósitos de usuários na custódia on-chain com espelhamento off-chain e saques validados pelo backend.
+Depósitos e saques via contrato com validação backend.
 
 ## Regras de negócio
 
-- RN-DW-001 a RN-DW-004 conforme PROJECT.md.
+- RN-040: Saques exigem validação backend antes de on-chain.
+- RN-041: Sem chaves de deploy no repositório.
 
 ## Critérios de aceite
 
-- [ ] CA-001: Eventos de depósito refletem `balance_total` de forma consistente.
-- [ ] CA-002: Saque só após validação server-side; opcional delay configurável.
-- [ ] CA-003: Nenhum segredo de deploy no repositório.
-- [ ] CA-004: Testes de contrato cobrem depósito e saque feliz + falha.
+- [ ] CA-040: Fluxo feliz e erros cobertos por testes.
+- [ ] CA-041: Hardhat + testes integração smoke.
 
 ## Escopo técnico
 
 ### Backend
 
-Webhooks/indexação de eventos ou polling conforme desenho; API de solicitação de saque.
+APIs, repositórios e serviços alinhados a `PROJECT.md` e a esta feature.
 
 ### Frontend
 
-Fluxos de depósito/saque; estados de confirmação.
+Fluxos de UI necessários ao MVP.
 
-### Infraestrutura
+### Infra
 
-Variáveis RPC; política de key management.
+Supabase migrations/RLS; sem secrets no repositório.
 
 ## Agentes responsáveis
 
-- Backend, Blockchain, QA, Security.
+- Backend, Frontend, QA; Blockchain/DevOps quando indicado no Linear.
 
 ## Dependências
 
-- Contrato de custódia inicial.
+Ver outras features em `docs/features/` (locking + metering + ledger).
 
 ## Tasks relacionadas
 
-_(Linear)_
+Ver projeto Linear **Spot3 MVP** — milestone **[Q1] Deposits & withdrawals** (nomenclatura Q1-*).
 
 ## Status
 

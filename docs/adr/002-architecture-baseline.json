@@ -1,0 +1,14 @@
+{
+  "id": "002",
+  "title": "Baseline arquitetural Spot3",
+  "date": "2026-04-11",
+  "status": "Accepted",
+  "decision": {
+    "application": ["Clean Architecture", "DDD-lite", "modular monolith"],
+    "backend": ["Hexagonal", "Repository pattern", "application services"],
+    "frontend": ["Atomic Design", "feature-first pages", "CSS Modules + design tokens"],
+    "testing": ["QA-first", "TDD mandatory financial locking settlement contracts"],
+    "blockchain": ["checks-effects-interactions", "pull over push", "Hardhat local vs Base prod"]
+  },
+  "paired_files": ["team-manifest.json", ".cursor/rules/architecture-baseline.mdc"]
+}

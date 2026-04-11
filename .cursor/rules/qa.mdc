@@ -1,26 +1,19 @@
 ---
-description: QA — testes, cobertura, fixtures, qualidade
+description: Estratégia de testes e quality gate Spot3
 alwaysApply: false
-globs:
-  - "**/*.test.ts"
-  - "**/*.spec.ts"
-  - "**/test/**"
-  - "**/tests/**"
+globs: ["**/*.test.ts", "**/*.spec.ts", "**/tests/**", "**/__tests__/**"]
 ---
 
-## Estrutura
+## Estilo
 
-- Arrange / Act / Assert; testes independentes (sem ordem implícita)
-- Nomenclatura: `test_<comportamento>_quando_<condição>_deve_<resultado>`
-- Factories/fixtures para dados de domínio (playback, ledger, saldos)
+- Arrange / Act / Assert; nomes `test_<comportamento>_quando_<condição>_deve_<resultado>`.
+- Sem dependência de ordem global de testes.
 
 ## Cobertura
 
-- Meta: `team-manifest.json` → `workflow.min_coverage`
-- Critérios de aceite devem mapear para testes ou verificações documentadas no quality gate
+- Meta: ≥ 90% (`team-manifest.json` → `workflow.min_coverage`) nas áreas críticas do MVP.
+- TDD onde o manifesto exige (financeiro, locking, settlement, contratos).
 
-## Camadas
+## Integração
 
-- Unitário: domínio puro e utilitários
-- Integração: API + DB mock ou container; contratos Hardhat em `dev/contracts`
-- E2E: quando stack Playwright/Cypress existir, fluxos críticos de usuário
+- Usar `docker-compose.test.yml` para suítes que precisem Postgres/WireMock isolados; derrubar volumes ao fim.

@@ -40,6 +40,29 @@ REGRA DE BOOTSTRAP DAS PLATAFORMAS (obrigatória)
   - **Render**: **não criar por padrão**; criar somente se o Railway não suportar alguma necessidade real do projeto
 - Toda exceção de reaproveitamento ou criação parcial deve ser documentada com racional explícito.
 
+PLAYBOOK MCP — NOTION, SUPABASE E RAILWAY NO BOOTSTRAP (obrigatório para `/initialize` e FASE 5.0.2)
+O agente de bootstrap **deve** usar os MCPs quando estiverem configurados no Cursor. Siga a ordem e as armadilhas abaixo para evitar paradas falsas (ex.: assumir que falta `parent` no Notion ou região “óbvia” no Supabase).
+
+**Notion (MCP `user-notion` / `notion`)**
+1. Validar OAuth: `notion-get-users` com `user_id: "self"` deve retornar o usuário atual.
+2. `notion-get-teams` pode retornar **listas vazias** (workspace sem teamspace listável, conta só pessoal, etc.). Isso **não** impede o bootstrap.
+3. `notion-search` em workspace **novo ou vazio** pode retornar **zero resultados**; **não** conclua que o MCP “não funciona” nem que é obrigatório obter `parent.page_id` só por busca.
+4. **Criar a raiz `Spot3`:** use `notion-create-pages` com uma página cujo `properties.title` seja a raiz (ex.: `Spot3` ou `Spot3 (bootstrap)`). **Omita o campo `parent`** quando a tool aceitar omitir: o Notion cria **páginas privadas no topo do workspace**, o que cumpre a estrutura até serem movidas para um teamspace. *Nota:* alguns descritores JSON do MCP podem marcar `parent` como obrigatório; na prática a API do Notion aceita criação sem pai — se a chamada for rejeitada só pela validação do cliente, peça ao humano um **URL ou UUID de página pai** existente e repita com `parent: { "type": "page_id", "page_id": "<uuid>" }`.
+5. **Filhos:** com o UUID da raiz, crie em uma ou mais chamadas as páginas `01 Project` … `07 Deploys` com `parent: { "type": "page_id", "page_id": "<uuid-da-raiz>" }`. Depois crie sob a página **05 Agent Reports** as subpáginas `01 Planning` … `05 Blocked` usando o UUID dessa página como `parent`.
+6. Registre URLs e IDs públicos em `docs/project/platform-registry.{json,md}` e em `team-manifest.json` → `integrations.notion` quando aplicável. Se as páginas ficarem só como privadas até mover para time, registre isso nas notas do registro.
+
+**Supabase (MCP `user-supabase` / `supabase`)**
+1. `list_organizations` → confirmar `organization_id` da org alvo (perguntar ao humano se houver mais de uma org relevante).
+2. `list_projects` → estado antes e depois da criação; detectar projetos legados na mesma org.
+3. **Fluxo obrigatório para `create_project`:** chamar `get_cost` com `type: "project"` e o `organization_id` escolhido; em seguida `confirm_cost` com `type`, `recurrence` e `amount` **exatamente** como retornados por `get_cost`; passar o `confirmation_id` devolvido por `confirm_cost` como **`confirm_cost_id`** em `create_project`.
+4. **Região:** o MCP só aceita valores do **enum** da tool `create_project` (ex.: `us-west-1`, `eu-west-1`). **Não** envie regiões fora do enum (ex.: `us-west-2`) — a chamada falha na validação antes de chegar à API.
+5. **Quota / limite free:** se a API responder com limite de projetos ativos do owner/org, registre em `platform-registry` como `blocked` com a mensagem e a ação humana (pausar, excluir ou upgrade no dashboard). **Retente** `create_project` após a correção, sem criar org/projeto alternativo sem autorização explícita.
+6. **Secrets:** nunca commitar `service_role`, senhas ou connection strings. URL pública do projeto (`https://<ref>.supabase.co`) e ref são seguros no registro; keys ficam em `.env` local / secrets de CI.
+
+**Railway (MCP `user-Railway` / `Railway`)**
+1. Muitos fluxos exigem a **CLI `railway`** instalada e shell onde o comando `railway` exista (`railway login`, etc.). Se o ambiente do agente **não** tiver a CLI, registre `blocked` no `platform-registry`, descreva o gap e a alternativa (instalar CLI ou criar projeto/serviços manualmente no dashboard e colar URLs/ids).
+2. Manter **Render** como `not-used` até existir limitação comprovada do Railway documentada.
+
 POLÍTICA OFICIAL DE DOCUMENTAÇÃO LOCAL E NOTION (obrigatória)
 
 - **Não** manter `docs/reports/` nem relatórios locais versionados. Todos os reports de agents (`planning`, `execution`, `quality-gate`, `closeout`, `blocked`) devem ser escritos no **Notion**.
@@ -84,7 +107,7 @@ POLÍTICA OFICIAL DE DOCUMENTAÇÃO LOCAL E NOTION (obrigatória)
 - Ao encerrar um ciclo de **planning** ou **development** para a issue: árvore **commitada**; os relatórios no **Notion** (`Spot3 / 05 Agent Reports / ...`) registram **nome da branch** e **SHA(s)**.
 - Ao encerrar uma issue com implementação concluída e quality gate aceitável: fazer **push** da branch, abrir **PR** com `docs/templates/pull_request_template.md`, mover a task do Linear para **`Code Review`** e informar/registrar a **URL do PR**.
 - **Não** marcar issue de implementação como `Done` com mudanças só na working tree, sem commit na branch da task, sem **push**, sem **PR** ou sem passagem por **`Code Review`**, salvo **bloqueio documentado**.
-- Detalhe operacional canônico: `docs/workflow.md`, skills `.cursor/skills/planning-loop` e `.cursor/skills/development-loop`, quality gate e hooks em `.cursor/hooks/`.
+- Detalhe operacional canônico: `docs/workflow.md`, slash **`.cursor/commands/run.md`**, skills `.cursor/skills/planning-loop` e `.cursor/skills/development-loop`, quality gate e hooks em `.cursor/hooks/`.
 
 PADRÕES DE PROJETO E DECISÃO ARQUITETURAL (obrigatórios)
 Os agentes devem **identificar, selecionar e registrar** os padrões de projeto, arquitetura, testes e UI adequados ao contexto do projeto. **Não** aplique um catálogo fixo por moda, checklist ou preferência pessoal.
@@ -102,6 +125,7 @@ Use cada artefato oficial do Cursor apenas para sua responsabilidade. Não mistu
 - `.cursor/rules/`: regras persistentes do projeto. Padronize em `.mdc` com frontmatter YAML.
 - `.cursor/agents/`: subagents customizados do projeto. Cada arquivo `.md` deve ter frontmatter YAML (`name`, `description`, e opcionalmente `model`, `readonly`, `is_background`) seguido do prompt do subagent.
 - `.cursor/skills/`: workflows reutilizáveis do agent loop. Cada skill deve ficar em uma pasta própria contendo `SKILL.md` com frontmatter `name` e `description`.
+- `.cursor/commands/`: **slash commands** versionados do projeto (ex.: `run.md` → **`/run`**, `orchestrator.md` → **`/orchestrator`**). São a superfície oficial no Cursor para entrada no loop operacional; ver também seção **6.0.1**.
 - `.cursor/hooks.json` e `.cursor/hooks/`: automação e controle do agent loop. Use hooks de projeto, com caminhos relativos ao root do repositório.
 - `.github/workflows/`: pipelines de CI/CD do repositório. Não trate esses arquivos como workflows do Cursor.
 
@@ -199,8 +223,8 @@ Esse arquivo deve funcionar como instrução global legível para agentes. Inclu
 - Stack fixa e complementos vindos do README/PROJECT
 - Padrões arquiteturais, de design, testes e UI selecionados para o projeto, com racional curto e critérios de uso
 - Convenções de branch (uma branch por issue do Linear), commit na branch da task, registro de branch/SHA nos **reports do Notion**, PR, lint, teste e coverage — alinhado ao bloco **Git — branch por task** no início deste documento e a `docs/workflow.md`
-- Comandos de entrada recomendados do repositório (`/run` como entrada principal, com modos `planning` e `development`, e `/orchestrator` para coordenação manual/pontual)
-- Relação entre `AGENTS.md`, `.cursor/rules/`, `.cursor/agents/`, `.cursor/skills/`, `.cursor/hooks.json` e `.github/workflows/`
+- Comandos de entrada recomendados do repositório: **slash commands** em **`.cursor/commands/`** (`run.md` → **`/run`**, `orchestrator.md` → **`/orchestrator`**), com modos `planning` e `development` no texto do prompt do `/run`
+- Relação entre `AGENTS.md`, `.cursor/rules/`, `.cursor/agents/`, `.cursor/skills/`, `.cursor/commands/`, `.cursor/hooks.json` e `.github/workflows/`
 - Quais comandos e documentos são a referência canônica do repositório
 
 2.1 Crie um arquivo de definição para cada agente identificado no team-manifest.json
@@ -238,7 +262,9 @@ Suas regras de código estão em `.cursor/rules/<setor>.mdc`.
 ## Report Format
 Use o template canônico de reports no Notion definido na FASE 4
 Crie os seguintes arquivos:
-`.cursor/agents/run.md` — Comando/fachada principal chamado via `/run`. Deve suportar: `/run planning` para planejamento documental sem mover tasks para `Done`, `/run development` para implementação usando relatórios de planning como pré-requisito, e `/run` sem argumento para executar `planning -> development` em sequência quando isso for honesto e possível. Deve **impor branch por issue e commits na branch** quando `.git` existir, e ao concluir implementação deve **pushar a branch, abrir PR, mover a issue para `Code Review` e retornar a URL do PR**.
+`.cursor/commands/run.md` — Slash command **`/run`** do Cursor (entrada oficial no menu `/`). O corpo do comando deve encaminhar o agente para `.cursor/agents/run.md` e proibir uso de Shell como driver do loop (hooks nativos + Shell só para git/test/build).
+`.cursor/commands/orchestrator.md` — Slash command **`/orchestrator`** para coordenação manual pontual.
+`.cursor/agents/run.md` — Fachada lógica do `/run`. Deve suportar: `/run planning` para planejamento documental sem mover tasks para `Done`, `/run development` para implementação usando relatórios de planning como pré-requisito, e `/run` sem argumento para executar `planning -> development` em sequência quando isso for honesto e possível. Deve **impor branch por issue e commits na branch** quando `.git` existir, e ao concluir implementação deve **pushar a branch, abrir PR, mover a issue para `Code Review` e retornar a URL do PR**.
 `.cursor/agents/orchestrator.md` — Orquestrador principal. Não implementa nada. Lê backlog do Linear, distribui tasks, monitora progresso, compila relatórios finais no Notion e fecha tasks.
 `.cursor/agents/backend.md` — Especialista em API, lógica de negócio, banco de dados, autenticação, performance de queries e segurança de endpoints.
 `.cursor/agents/frontend.md` — Especialista em UI/UX, componentes, gerenciamento de estado, integração com APIs, acessibilidade e responsividade.
@@ -332,7 +358,7 @@ Regras obrigatórias desta fase:
   - `.md` para consumo humano, com escrita legível
 - Infraestrutura, MCPs/plataformas, reports de agents, observabilidade e deploys devem existir no **Notion**; quando também houver espelho local por serem docs de projeto, mantenha o conteúdo coerente entre Notion, `.json` e `.md`.
 
-Estrutura definitiva do Notion:
+Estrutura definitiva do Notion (materialização via MCP: ver **PLAYBOOK MCP — NOTION** no início deste documento):
 
 - `Spot3 / 01 Project`
 - `Spot3 / 02 Features`
@@ -567,9 +593,9 @@ No bootstrap, crie **do zero** os recursos operacionais nas plataformas oficiais
 Regras por plataforma:
 
 - **Linear**: criar o projeto operacional novo e toda a estrutura de acompanhamento necessária dentro dele.
-- **Notion**: criar a estrutura raiz oficial `Spot3 / ...` e as páginas/pastas definidas em FASE 4.
-- **Supabase**: criar o projeto e o banco de dados do zero; registrar nome do projeto, project ref, região, URLs de dashboard e identificadores necessários para localização. Nunca registrar secrets.
-- **Railway**: criar do zero os recursos de staging e production; registrar nome do projeto, serviços, ambientes, URLs e IDs relevantes.
+- **Notion**: criar a estrutura raiz oficial `Spot3 / ...` e as páginas/pastas definidas em FASE 4, **seguindo o PLAYBOOK MCP — NOTION** no início deste documento (raiz sem `parent` quando aplicável; filhos com `page_id` da raiz; não depender de `notion-search` vazio como bloqueio).
+- **Supabase**: criar o projeto e o banco de dados do zero **via sequência `get_cost` → `confirm_cost` → `create_project`**, região apenas entre as permitidas pelo MCP, e registrar nome do projeto, project ref, região, URLs de dashboard e identificadores necessários para localização. Nunca registrar secrets. Em erro de quota, documentar e retentar após ação humana, conforme **PLAYBOOK MCP — SUPABASE**.
+- **Railway**: criar do zero os recursos de staging e production quando o MCP/CLI permitir; caso contrário documentar bloqueio e passos manuais conforme **PLAYBOOK MCP — RAILWAY**.
 - **Render**: manter como `not-used` por padrão no registro local. Só criar recurso no Render quando houver limitação comprovada do Railway; se isso ocorrer, documente o racional, o escopo da exceção e os identificadores correspondentes.
 
 O registro local de plataformas deve permitir que qualquer agent ou operador humano consiga localizar rapidamente os recursos corretos em cada plataforma sem precisar descobrir manualmente nomes, URLs ou refs.
@@ -651,8 +677,18 @@ Crie hooks de projeto em `.cursor/hooks.json` e scripts em `.cursor/hooks/`.
 - Configure `loop_limit` explicitamente para evitar loops infinitos.
 - Use `failClosed: true` apenas em hooks de segurança/política que realmente devam bloquear a execução.
 - Não use hooks de usuário (`~/.cursor/hooks.json`) para comportamento que precisa ser compartilhado com o time; use sempre hooks de projeto.
+- **Continuidade do loop:** a progressão após parada do agente ou retorno de **Task** (subagents) deve depender desses **eventos nativos** (`stop`, `subagentStop`) e do JSON de saída (`followup_message`, etc.), conforme a documentação oficial do Cursor sobre **Project Hooks**. **Não** substituir isso por “drivers” em shell que só existem para empurrar o próximo passo nem por múltiplas aberturas de terminal bash dedicadas ao loop.
+6.0.1 Comandos slash versionados (entrada oficial no Cursor)
+Mantenha em **`.cursor/commands/`** os arquivos Markdown que o Cursor expõe no menu **`/`** (slash commands do projeto):
+
+- **`run.md`** — única entrada do **loop operacional completo** (`/run`); corpo do comando deve instruir o agente a carregar `.cursor/agents/run.md` e a **não** usar terminal como orquestrador do loop (apenas hooks + Shell para git/test/build reais).
+- **`orchestrator.md`** — coordenação manual; deixar explícito que **não** substitui o `/run` para entrega rotineira.
+
+Assim o time dispara o workflow pelo comando nativo do Cursor, alinhado aos hooks, em vez de colar prompts longos no chat solto.
+
 MÓDULO 0 — COMANDOS DE ENTRADA
 `/run`:
+0. **Superfície de disparo:** use o **slash command** do projeto (**`/run`**, arquivo `.cursor/commands/run.md`). O loop operacional completo (branch por issue, Notion, PR, delegação) **não** deve ser tratado como conversa genérica no chat: isso tende a abrir **terminais bash** desnecessários e ignora a continuidade via **hooks**. No chat sem `/run`, limite-se a perguntas, revisões pontuais ou tarefas isoladas que não simulem o ciclo inteiro.
 1. É o comando padrão e único de entrada para o ciclo operacional do repositório.
 2. Deve suportar três formas:
    - `/run planning`
@@ -939,6 +975,7 @@ Estrutura de arquivos:
 - [ ] .cursor/skills/planning-loop/SKILL.md criado para o loop de planning
 - [ ] .cursor/skills/development-loop/SKILL.md criado para o loop de development
 - [ ] .cursor/skills/ com as skills obrigatórias do workflow
+- [ ] `.cursor/commands/run.md` (e `orchestrator.md` quando aplicável) criados — entrada oficial **`/run`** / **`/orchestrator`** no Cursor
 - [ ] .cursor/hooks.json criado
 - [ ] .cursor/hooks/ com scripts de automação do loop
 - [ ] .cursor/rules/global.mdc criado
@@ -962,6 +999,7 @@ Linear:
 - [ ] Nomenclatura seguindo o padrão definido
 
 Plataformas:
+- [ ] **PLAYBOOK MCP** (Notion / Supabase / Railway no início deste documento) seguido; bloqueios reais documentados em `platform-registry` com status e ação humana quando aplicável (não marcar falha só por `notion-get-teams` vazio ou `notion-search` sem resultados em workspace novo)
 - [ ] Recursos oficiais criados **do zero** nas plataformas necessárias do bootstrap
 - [ ] Estrutura raiz do Notion criada e localizada em `Spot3 / ...`
 - [ ] Projeto e banco no Supabase criados e identificáveis sem secrets no registro local

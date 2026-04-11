@@ -1,26 +1,20 @@
 ---
-description: Blockchain — Solidity, Hardhat, Base, segurança de contratos
+description: Solidity, Hardhat, Base — contratos Spot3
 alwaysApply: false
-globs:
-  - "dev/contracts/**"
+globs: ["**/contracts/**", "**/hardhat.config.*", "**/*.sol"]
 ---
 
-## Stack
+## Ambientes
 
-Solidity, Hardhat (rede local + suites de teste), Base para produção. Código em `dev/contracts/`.
+- **Hardhat** rede local + testes unitários e de integração de contratos.
+- **Base** produção L2: deploy e verificação com secrets fora do repositório.
 
-## Testes
+## Padrões
 
-- Obrigatório: **testes unitários** e **testes de integração** (fluxos multi-contrato ou rede local)
-- Separar diretórios ou convenções de nome para clareza
-
-## Segurança e estilo
-
-- Checks-effects-interactions; reentrancy e custódia explícitos
-- Nunca commitar chaves privadas, mnemonics ou `.env` de deploy
-- Config Hardhat ≠ config Base; documentar variáveis para deploy L2
+- checks-effects-interactions; reentrancy awareness em depósitos/saques/batch.
+- `pull over push` para orquestração off-chain → on-chain.
 
 ## Integração
 
-- Eventos e interfaces alinhados ao backend para depósitos, saques e batch payouts
-- Coordenar com agente `security` em mudanças de modelo de custódia
+- Alinhar eventos/ABI com backend para depósitos, saques e `batchPayout`.
+- Coordenar com `security` para modelagem de ameaças em custódia.

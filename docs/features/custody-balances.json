@@ -1,0 +1,19 @@
+{
+  "slug": "custody-balances",
+  "title": "Custody balances",
+  "objective": "Espelhar saldos on-chain no banco com invariantes claros.",
+  "business_rules": [
+    "RN-030: balance_total alinhado a depósitos on-chain menos saques autorizados.",
+    "RN-031: Custódia no contrato; backend valida saques."
+  ],
+  "acceptance_criteria": [
+    "CA-030: Invariantes documentados e testados.",
+    "CA-031: Divergência gera alerta ou fila de reconciliação."
+  ],
+  "status": "Backlog",
+  "agents": [
+    "backend",
+    "frontend",
+    "qa"
+  ]
+}

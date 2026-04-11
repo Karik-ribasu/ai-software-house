@@ -1,29 +1,23 @@
-# Contributing to Spot3
+# Contribuindo
 
-## Fontes canônicas
+## Antes de codar
 
-1. **[PROJECT.md](./PROJECT.md)** — comportamento do produto e regras de negócio  
-2. **[CURSOR.md](./CURSOR.md)** — processo, qualidade, Git, Linear  
-3. **[docs/workflow.md](./docs/workflow.md)** — fluxo dia a dia e relatórios  
+1. Leia `CURSOR.md`, `PROJECT.md` e a doc da feature em `docs/features/<slug>.md` (+ `.json`).
+2. Pegue uma issue no **Linear** (projeto Spot3 MVP) e crie/checkout da **branch da issue**.
+3. Planejamento explícito vai para o **Notion** (`Spot3 / 05 Agent Reports / ...`), não para `docs/reports/`.
 
-Leia também **[AGENTS.md](./AGENTS.md)** se usar agentes Cursor no repositório.
+## Commits e PRs
 
-## Layout
-
-- Código e infra do produto: **`dev/`** apenas- Docs compartilhadas: **`docs/`**  
-- Regras e agentes Cursor: **`.cursor/`**
-
-## Git
-
-- Uma **branch por issue** do Linear: `feat|fix|docs|chore|test/<ticket-id>/<slug>`  
-- **Conventional Commits**; corpo do commit com id da issue- Sem commit direto em `main` sem processo acordado  
-- PR: template em `docs/templates/pull_request_template.md`
+- **Conventional Commits**; título ≤ 72 caracteres.
+- Corpo referencia o ticket (`SPO-XX`).
+- PR usa `docs/templates/pull_request_template.md` e liga à issue Linear.
 
 ## Qualidade
 
-- Cobertura mínima alvo: **90%** (ver `team-manifest.json`)  
-- Sem secrets no repositório; use `.env.example` como referência  
+- Cobertura mínima **90%** nas áreas críticas definidas no manifesto.
+- Lint sem warnings novos.
+- Sem secrets no diff.
 
-## Linear
+## Estrutura de docs
 
-Issues e milestones são criados no projeto Linear documentado em `team-manifest.json` → `integrations.linear`. Se ainda não configurado, siga `docs/integrations/linear-setup.md`.
+Toda doc de projeto ou feature existe em **par** `.json` + `.md` com o mesmo basename.

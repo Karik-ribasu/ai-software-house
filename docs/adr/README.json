@@ -1,0 +1,7 @@
+{
+  "adrs": [
+    {"id": "001", "file_base": "001-stack-selection", "title": "Stack fixa do produto", "status": "Accepted"},
+    {"id": "002", "file_base": "002-architecture-baseline", "title": "Baseline arquitetural Spot3", "status": "Accepted"}
+  ],
+  "policy": "pair_json_md_same_basename"
+}

@@ -1,0 +1,9 @@
+{
+  "prerequisites_read": ["CURSOR.md", "PROJECT.md", "docs/features/{slug}.md", "docs/features/{slug}.json"],
+  "branch_policy": "one_branch_per_linear_issue",
+  "reports_location": "Notion Spot3 / 05 Agent Reports",
+  "commit_style": "conventional_commits_with_ticket_in_body",
+  "pr_template": "docs/templates/pull_request_template.md",
+  "coverage_min_percent": 90,
+  "docs_pairs_required": true
+}

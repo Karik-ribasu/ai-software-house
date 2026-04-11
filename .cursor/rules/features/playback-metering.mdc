@@ -1,0 +1,13 @@
+---
+description: Regras — metering time-based (Spot3)
+alwaysApply: false
+---
+
+## Cálculo
+
+- Taxa: **$0.00003 por segundo** (linear).
+- `seconds_played = end_time - start_time`; se abaixo do **threshold mínimo** (ex.: 10s), **ignorar** cobrança.
+
+## Distribuição
+
+- Apenas artistas efetivamente ouvidos recebem crédito via ledger downstream.

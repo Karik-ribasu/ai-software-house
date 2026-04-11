@@ -1,29 +1,21 @@
 ---
-description: Frontend Next.js + TypeScript — UI, auth Supabase, a11y e performance
+description: Next.js + TypeScript — frontend Spot3
 alwaysApply: false
-globs:
-  - "dev/webapp/**"
+globs: ["**/apps/web/**", "**/packages/ui/**", "**/frontend/**"]
 ---
 
-## Stack
+## Stack UI
 
-Next.js (App Router preferencial quando o scaffold consolidar), TypeScript. Código em `dev/webapp/`.
+- Next.js App Router; TypeScript strict.
+- **CSS Modules + design tokens** (não substituir por Tailwind/styled-components sem ADR).
 
-## Baseline arquitetural
+## Dados
 
-- Respeitar a baseline de frontend em `team-manifest.json` e `docs/adr/002-architecture-baseline.md`
-- `Atomic Design` vale para componentes compartilhados e design system; páginas e fluxos seguem composição `feature-first`
-- Estratégia default de styling: `CSS Modules + design tokens`
-- Não introduzir `styled-components`, `Tailwind` ou nova stack de styling sem revisão arquitetural formal
+- Supabase client no browser apenas com chaves públicas e políticas RLS corretas.
+- Tratar erro/rede em toda chamada de API.
 
-## Práticas
+## UX
 
-- Tratar loading, erro e vazio em fluxos de streaming e carteira
-- Acessibilidade: labels, roles, foco, WCAG AA mínimo
-- Mobile-first e responsivo
-- Chamadas a API com tratamento de erro e retry onde fizer sentido
-- Auth: separar cliente browser vs server conforme padrão Supabase do projeto
-
-## Referências
-
-- `PROJECT.md`, `docs/features/*`, `team-manifest.json`, `docs/adr/002-architecture-baseline.md`, `.cursor/rules/architecture-baseline.mdc`
+- WCAG AA mínimo: foco visível, labels, roles.
+- Estados: loading, erro, vazio em fluxos críticos.
+- Performance: lazy loading e code splitting onde fizer sentido.

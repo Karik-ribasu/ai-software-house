@@ -12,19 +12,17 @@
 
 ## Linear Task
 
-Closes: `<LIN-ID>`
+Closes: SPO-__
 
 ## Testes realizados
 
 - [ ] Unitários passando
 - [ ] Integração passando
-- [ ] Cobertura ≥ 90%
+- [ ] Cobertura ≥ 90% (áreas críticas)
 
 ## Checklist
 
-- [ ] Segui os padrões de código do projeto
+- [ ] Padrões do repositório e rules do Cursor
 - [ ] Sem secrets ou dados sensíveis
-- [ ] Documentação atualizada se necessário
+- [ ] Docs `.json`/`.md` atualizados quando aplicável
 - [ ] PR linkado à task no Linear
-- [ ] Issue movida para `Code Review`
-- [ ] URL do PR registrada/compartilhada no fechamento da task

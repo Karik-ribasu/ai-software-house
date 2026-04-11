@@ -2,44 +2,43 @@
 
 ## Objetivo
 
-Liquidar microcréditos agregados por artista com uma transação on-chain periódica ou por threshold, reduzindo custo de gas.
+Agregar somas por artista e executar batchPayout.
 
 ## Regras de negócio
 
-- RN-PO-001 a RN-PO-004 conforme PROJECT.md e `.cursor/rules/features/batch-onchain-payouts.mdc`.
+- RN-060: Agregar apenas lançamentos elegíveis pending.
+- RN-061: Após tx bem-sucedida, marcar paid de forma idempotente.
 
 ## Critérios de aceite
 
-- [ ] CA-001: Contrato expõe operação de batch compatível com agregação do ledger.
-- [ ] CA-002: Job off-chain monta listas `artists[]` / `amounts[]` consistentes com ledger.
-- [ ] CA-003: Atualização de status para `paid` somente após confirmação da tx.
-- [ ] CA-004: Testes Hardhat: unitários + integração (fluxo multi-beneficiário).
+- [ ] CA-060: batchPayout testado em Hardhat.
+- [ ] CA-061: Falha on-chain não corrompe ledger.
 
 ## Escopo técnico
 
 ### Backend
 
-Worker/cron, idempotência de execução, tratamento de falhas chain.
+APIs, repositórios e serviços alinhados a `PROJECT.md` e a esta feature.
 
 ### Frontend
 
-Opcional: status de payout para artista (fora do MVP mínimo se não priorizado).
+Fluxos de UI necessários ao MVP.
 
-### Infraestrutura
+### Infra
 
-Secrets RPC; monitoração de falhas de tx.
+Supabase migrations/RLS; sem secrets no repositório.
 
 ## Agentes responsáveis
 
-- Blockchain, Backend, QA, DevOps.
+- Backend, Frontend, QA; Blockchain/DevOps quando indicado no Linear.
 
 ## Dependências
 
-- Financial ledger; contrato de custódia com saldo de sistema.
+Ver outras features em `docs/features/` (locking + metering + ledger).
 
 ## Tasks relacionadas
 
-_(Linear)_
+Ver projeto Linear **Spot3 MVP** — milestone **[Q1] Batch on-chain payouts** (nomenclatura Q1-*).
 
 ## Status
 

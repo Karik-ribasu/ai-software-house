@@ -1,0 +1,20 @@
+{
+  "slug": "balance-locking",
+  "title": "Balance locking",
+  "objective": "Reservar saldo em play e liquidar em pause.",
+  "business_rules": [
+    "RN-020: No play: estimar custo, mover available→locked.",
+    "RN-021: No pause: debitar consumo, liberar locked não usado.",
+    "RN-022: Sem saldo → bloquear playback."
+  ],
+  "acceptance_criteria": [
+    "CA-020: Transições atômicas no DB.",
+    "CA-021: Testes de concorrência básicos."
+  ],
+  "status": "Backlog",
+  "agents": [
+    "backend",
+    "frontend",
+    "qa"
+  ]
+}

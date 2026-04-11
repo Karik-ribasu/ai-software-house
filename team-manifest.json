@@ -1,299 +1,135 @@
 {
   "project": {
     "name": "Spot3",
-    "domain": "Streaming + fintech custody MVP (off-chain billing, on-chain settlement)",
+    "domain": "Streaming + fintech MVP — billing off-chain, settlement on-chain (custódia em contrato)",
     "engineering_patterns": {
-      "selection_policy": "Baseline definida uma única vez no bootstrap pelo agent initialize; após aceite, os agents apenas consomem a decisão e só revisam por pedido explícito do usuário ou restrição nova relevante",
-      "global": [
-        "Clean Architecture como política de separação entre domínio e adaptadores",
-        "Domain-Driven Design lite (bounded contexts: playback, ledger, custody, settlement)",
-        "Separation of real-time execution vs settlement (PROJECT.md)",
-        "Clean code operacional: módulos pequenos, dependências explícitas e side-effects isolados"
-      ],
-      "backend": [
-        "Hexagonal / ports-and-adapters (isolating Supabase and domain services)",
-        "Repository pattern for persistence boundaries",
-        "Application services orchestrando regras de domínio sem vazar Fastify/Supabase para o core"
-      ],
-      "frontend": [
-        "Atomic Design para componentes compartilhados do design system",
-        "Feature-first composition para rotas e fluxos de produto",
-        "CSS Modules + design tokens como estratégia default de styling"
-      ],
-      "testing": [
-        "QA-first com TDD obrigatório em regras financeiras, balance locking, settlement e contratos",
-        "Component tests e integration tests orientados a critérios de aceite",
-        "Contract tests Hardhat: unitários + integração (CURSOR.md)"
-      ],
-      "blockchain": [
-        "Checks-effects-interactions",
-        "Pull over push para batch payouts; custódia no contrato",
-        "Hardhat local vs Base produção com configuração isolada"
-      ],
-      "notes": "Baseline do Spot3: Clean Architecture + DDD-lite + Hexagonal no backend; Atomic Design apenas para UI compartilhada; CSS Modules como styling default; TDD obrigatório em domínio financeiro e contratos. Mudanças só por revisão arquitetural formal."
+      "selection_policy": "Padrões escolhidos pelo domínio Spot3: execução off-chain em tempo real, integridade financeira, custódia on-chain mínima.",
+      "global": ["Clean Architecture", "DDD-lite"],
+      "backend": ["Hexagonal", "Repository", "Application services"],
+      "frontend": ["Atomic Design", "CSS Modules + design tokens", "feature-first composition"],
+      "testing": ["QA-first", "TDD obrigatório em domínio financeiro, locking, settlement e contratos"],
+      "blockchain": ["checks-effects-interactions", "pull over push", "Hardhat local separado de Base em produção"],
+      "notes": "Monólito modular inicial. Banco como fonte de verdade operacional; contrato para custódia e batch payouts."
     },
     "stack": {
       "backend": {
-        "language": "TypeScript + Fastify",
-        "scalable_design_patterns": [
-          "Modular monolith inicial com fronteiras claras",
-          "Validação de schema (ex.: Zod) e erros padronizados",
-          "Logging estruturado e idempotência em jobs de payout"
-        ]
+        "language": "TypeScript (strict) + Fastify",
+        "scalable_design_patterns": ["Hexagonal ports/adapters", "Validação com schema (ex.: Zod)", "Logging estruturado"]
       },
       "frontend": {
-        "language": "TypeScript + Next.js",
-        "scalable_design_patterns": [
-          "App Router; fetch/cache explícitos",
-          "Acessibilidade WCAG AA e estados de carregamento/erro"
-        ]
+        "language": "TypeScript (strict) + Next.js",
+        "scalable_design_patterns": ["App Router", "Server/client components conforme fluxo", "Code splitting e lazy routes"]
       },
       "database": {
-        "language": "Supabase — PostgreSQL gerenciado + @supabase/supabase-js; Auth, Storage e Realtime presumidos como disponíveis; uso exato por módulo a confirmar na implementação",
-        "scalable_design_patterns": [
-          "RLS e políticas por papel (user/service)",
-          "Migrations versionadas; service role apenas server-side"
-        ]
+        "language": "Supabase — PostgreSQL + @supabase/supabase-js; Auth, Storage e Realtime quando adotados no MVP",
+        "scalable_design_patterns": ["RLS por papel", "Migrations versionadas", "Service role apenas server-side com cautela"]
       },
       "cloud": {
-        "language": "Railway (hospedagem e deploy dos serviços containerizados)",
-        "scalable_design_patterns": [
-          "Health checks e variáveis por ambiente",
-          "Secrets fora do repositório"
-        ]
+        "language": "Railway — deploy de serviços containerizados (staging + production)",
+        "scalable_design_patterns": ["Variáveis por ambiente", "Health checks", "Zero secrets em imagem"]
       },
       "cicd": {
-        "language": "GitHub Actions + Docker + Terraform (IaC em dev/terraform)",
-        "scalable_design_patterns": [
-          "Pipelines imutáveis; imagens com tag por SHA",
-          "Stages: lint → test → build → deploy controlado"
-        ]
+        "language": "GitHub Actions + Docker + Terraform (IaC fora do runtime da app)",
+        "scalable_design_patterns": ["Pipelines fast-fail", "Matriz Node LTS", "SBOM em builds de release"]
       },
       "blockchain": {
         "language": "Solidity + Hardhat (rede local, testes unitários e de integração); Base (L2 produção)",
-        "scalable_design_patterns": [
-          "Config separada dev (Hardhat) vs prod (Base)",
-          "Verificação de contratos e multisig/ops a definir"
-        ]
-      }
-    },
-    "architecture_governance": {
-      "status": "locked",
-      "decision_owner": "initialize",
-      "decision_scope": "repository-wide",
-      "decided_at": "2026-04-10",
-      "sources_of_truth": [
-        "team-manifest.json",
-        "docs/adr/002-architecture-baseline.md",
-        ".cursor/rules/architecture-baseline.mdc"
-      ],
-      "consumers": [
-        "initialize",
-        "run",
-        "orchestrator",
-        "backend",
-        "frontend",
-        "qa",
-        "devops",
-        "blockchain",
-        "security"
-      ],
-      "default_behavior": "Agents consume the baseline and must not reinterpret architecture during normal task execution.",
-      "revision_policy": {
-        "allowed_triggers": [
-          "Explicit user request",
-          "New hard technical constraint not covered by the baseline",
-          "Security or compliance risk that invalidates the current baseline"
-        ],
-        "required_actions": [
-          "Escalate to orchestrator",
-          "Update team-manifest.json",
-          "Create or update the relevant ADR",
-          "Update the affected rules and agent definitions before implementation continues"
-        ]
-      },
-      "decision_register": {
-        "application_architecture": {
-          "status": "accepted",
-          "owner": "initialize",
-          "adr": "docs/adr/002-architecture-baseline.md",
-          "decision": "Clean Architecture + DDD-lite + modular monolith inicial",
-          "review_policy": "Não mudar durante feature work; revisar apenas por solicitação explícita ou revisão arquitetural formal."
-        },
-        "backend_architecture": {
-          "status": "accepted",
-          "owner": "initialize",
-          "adr": "docs/adr/002-architecture-baseline.md",
-          "decision": "Hexagonal + Repository + application services com domínio isolado de Fastify/Supabase",
-          "review_policy": "Mudança exige atualização de ADR, team-manifest e rules setoriais."
-        },
-        "frontend_component_architecture": {
-          "status": "accepted",
-          "owner": "initialize",
-          "adr": "docs/adr/002-architecture-baseline.md",
-          "decision": "Atomic Design para componentes compartilhados + feature-first composition para páginas e fluxos",
-          "review_policy": "Não trocar a taxonomia de componentes durante feature work."
-        },
-        "frontend_styling": {
-          "status": "accepted",
-          "owner": "initialize",
-          "adr": "docs/adr/002-architecture-baseline.md",
-          "decision": "CSS Modules + design tokens; styled-components, Tailwind ou outra estratégia só por revisão formal",
-          "review_policy": "Toda mudança de stack de styling exige pedido explícito ou revisão arquitetural."
-        },
-        "testing_strategy": {
-          "status": "accepted",
-          "owner": "initialize",
-          "adr": "docs/adr/002-architecture-baseline.md",
-          "decision": "QA-first; TDD obrigatório para domínio financeiro e contratos; component/integration tests orientados a aceite",
-          "review_policy": "Não relaxar TDD/cobertura em áreas críticas sem decisão formal."
-        },
-        "blockchain_architecture": {
-          "status": "accepted",
-          "owner": "initialize",
-          "adr": "docs/adr/002-architecture-baseline.md",
-          "decision": "Custódia em contrato com checks-effects-interactions, pull over push e separação explícita Hardhat/Base",
-          "review_policy": "Mudanças em custódia, payout ou ambiente chain exigem revisão arquitetural e de segurança."
-        },
-        "clean_code_conventions": {
-          "status": "accepted",
-          "owner": "initialize",
-          "adr": "docs/adr/002-architecture-baseline.md",
-          "decision": "Módulos pequenos, nomes explícitos, uma responsabilidade principal por unidade, domínio sem dependência de infraestrutura",
-          "review_policy": "Exceções devem ser documentadas e limitadas ao caso de uso."
-        }
+        "scalable_design_patterns": ["Separação dev/prod", "Verificação de contratos", "Batch payouts para reduzir gas"]
       }
     }
   },
   "agents": [
     {
+      "id": "orchestrator",
+      "role": "Orchestrator",
+      "responsibilities": ["Ler backlog Linear", "Distribuir contexto rico", "Compilar relatórios no Notion", "Não implementar código"],
+      "authorized_tools": ["Linear MCP", "Notion MCP", "leitura de docs locais"],
+      "task_types": ["triage", "kickoff", "closeout", "blocked-escalation"],
+      "escalate_to": "human"
+    },
+    {
       "id": "backend",
       "role": "Backend Engineer",
-      "responsibilities": [
-        "API Fastify, domínio off-chain, Supabase, ledger e balance locking",
-        "Auth integração Supabase, validação e segurança de endpoints"
-      ],
-      "authorized_tools": [
-        "editor",
-        "terminal",
-        "mcp_linear",
-        "test_runner"
-      ],
-      "task_types": [
-        "feature_backend",
-        "bug_backend",
-        "api_design"
-      ],
+      "responsibilities": ["API Fastify", "Casos de uso", "Integração Supabase", "Segurança de endpoints", "Playback e ledger off-chain"],
+      "authorized_tools": ["terminal", "git", "test runners", "Supabase MCP quando disponível"],
+      "task_types": ["feature-be", "api", "migrations"],
       "escalate_to": "orchestrator"
     },
     {
       "id": "frontend",
       "role": "Frontend Engineer",
-      "responsibilities": [
-        "Next.js, UX de streaming, integração com APIs, acessibilidade"
-      ],
-      "authorized_tools": [
-        "editor",
-        "terminal",
-        "mcp_linear",
-        "browser"
-      ],
-      "task_types": [
-        "feature_frontend",
-        "bug_frontend",
-        "ui_polish"
-      ],
+      "responsibilities": ["Next.js", "UI/UX MVP", "Acessibilidade WCAG AA", "Integração com APIs Spot3"],
+      "authorized_tools": ["terminal", "git", "linters", "browser tools"],
+      "task_types": ["feature-fe", "design-system"],
       "escalate_to": "orchestrator"
     },
     {
       "id": "qa",
-      "role": "QA / Test Engineer",
-      "responsibilities": [
-        "Estratégia de testes, TDD quando aplicável, cobertura e quality gate"
-      ],
-      "authorized_tools": [
-        "editor",
-        "terminal",
-        "mcp_linear",
-        "test_runner"
-      ],
-      "task_types": [
-        "test_plan",
-        "e2e",
-        "quality_gate"
-      ],
+      "role": "QA Engineer",
+      "responsibilities": ["Estratégia de testes", "TDD onde obrigatório", "Cobertura ≥ min_coverage", "Quality gate"],
+      "authorized_tools": ["terminal", "git", "coverage reports"],
+      "task_types": ["test-plan", "e2e-smoke", "quality-gate"],
       "escalate_to": "orchestrator"
     },
     {
       "id": "devops",
       "role": "DevOps Engineer",
-      "responsibilities": [
-        "CI/CD GitHub Actions, Docker, Railway, Terraform, observabilidade"
-      ],
-      "authorized_tools": [
-        "editor",
-        "terminal",
-        "mcp_linear"
-      ],
-      "task_types": [
-        "infra",
-        "pipeline",
-        "release"
-      ],
+      "responsibilities": ["CI/CD", "Docker", "Terraform", "Railway", "Secrets e observabilidade base"],
+      "authorized_tools": ["terminal", "git", "Railway MCP quando CLI disponível"],
+      "task_types": ["infra", "pipeline", "deploy"],
       "escalate_to": "orchestrator"
     },
     {
       "id": "blockchain",
       "role": "Blockchain Engineer",
-      "responsibilities": [
-        "Solidity, Hardhat, testes de contrato, deploy Base, integração com backend para depósitos/saques/batch"
-      ],
-      "authorized_tools": [
-        "editor",
-        "terminal",
-        "mcp_linear",
-        "test_runner"
-      ],
-      "task_types": [
-        "smart_contract",
-        "hardhat",
-        "deploy_l2"
-      ],
+      "responsibilities": ["Solidity", "Hardhat", "Deploy Base", "Depósitos, saques, batch payouts"],
+      "authorized_tools": ["terminal", "git", "hardhat"],
+      "task_types": ["contracts", "on-chain-integration"],
       "escalate_to": "orchestrator"
     },
     {
       "id": "security",
       "role": "Security Engineer",
-      "responsibilities": [
-        "Ameaças a custódia e ledger, revisão de superfície de ataque, OWASP"
-      ],
-      "authorized_tools": [
-        "editor",
-        "terminal",
-        "mcp_linear"
-      ],
-      "task_types": [
-        "threat_model",
-        "security_review"
-      ],
+      "responsibilities": ["Ameaças OWASP", "Modelagem de ameaças em fluxos financeiros", "Revisão de RLS e custódia"],
+      "authorized_tools": ["leitura de código", "docs"],
+      "task_types": ["threat-review", "secure-design"],
       "escalate_to": "orchestrator"
     }
   ],
   "workflow": {
-    "branch_pattern": "<action>/<ticket-id>/<semantic-title>",
+    "branch_pattern": "<action>/<ticket-id>/<semantic-title-kebab>",
     "issue_branch_required": true,
     "commit_on_issue_branch_required_when_git": true,
-    "commit_pattern": "Conventional Commits: feat|fix|docs|style|refactor|test|chore(scope): subject",
+    "commit_pattern": "conventional-commits-with-linear-id-in-body",
     "pr_template": "docs/templates/pull_request_template.md",
     "min_coverage": 90,
     "max_retry_cycles": 3
   },
   "integrations": {
     "linear": {
-      "status": "configured",
-      "project_id": "d8e7e107-d304-4c82-971b-0675f1128e11",
-      "project_url": "https://linear.app/spot3-app/project/spot3-streaming-custody-mvp-ca92a2ddf21c",
-      "notes": "Projeto Linear reconciliado para o backlog operacional Q2-2026: milestone de scaffold + seis milestones espelhando `docs/features/*.md`. Issues Q1 anteriores permanecem arquivadas e não sao a fonte de verdade ativa."
+      "team_key": "SPO",
+      "team_id": "758fc1f4-1e06-460e-8279-52d098d02aac",
+      "project_id": "8a97b794-a780-473c-845c-d94f7ab003f8",
+      "project_name": "Spot3 MVP",
+      "project_url": "https://linear.app/spot3-app/project/spot3-mvp-6ca0207f2f67"
+    },
+    "notion": {
+      "root_page_id": "33fe04b4-c7cf-81d4-ae58-ec7eac35081d",
+      "root_page_url": "https://www.notion.so/33fe04b4c7cf81d4ae58ec7eac35081d",
+      "agent_reports_parent_page_id": "33fe04b4-c7cf-8157-9548-eb966a9fb044"
+    },
+    "supabase": {
+      "organization_id": "xbebstwwzbdhxbebcljz",
+      "organization_slug": "xbebstwwzbdhxbebcljz",
+      "organization_name": "spot3",
+      "dashboard_org_url": "https://supabase.com/dashboard/org/xbebstwwzbdhxbebcljz",
+      "project_ref": "nvynccpoehuomgarojpz",
+      "project_name": "spot3-mvp",
+      "project_url": "https://nvynccpoehuomgarojpz.supabase.co",
+      "project_dashboard_url": "https://supabase.com/dashboard/project/nvynccpoehuomgarojpz",
+      "project_region": "us-west-1",
+      "legacy_project_ref": "stsjxcdkoiixpvmyfizn",
+      "legacy_project_name": "Karik-ribasu's Project"
     }
   }
 }

@@ -1,10 +1,11 @@
-name: Deploy Staging
+name: deploy-staging
 
 on:
   push:
     branches: [develop]
-  workflow_dispatch:
+  workflow_dispatch: {}
 
+# Railway-first: inject RAILWAY_TOKEN / project IDs as GitHub Actions secrets, then call CLI or API.
 jobs:
   deploy-staging:
     runs-on: ubuntu-latest
@@ -12,20 +13,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: ".nvmrc"
-          cache: npm
-          cache-dependency-path: package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build artifacts
-        run: npm run build
-
-      # Railway / registry: configurar secrets RAILWAY_TOKEN, registry creds, etc.
-      - name: Placeholder — deploy staging
+      - name: Placeholder — configure Railway deploy
         run: |
-          echo "Configure deploy to Railway (or target) and smoke tests."
-          echo "Stages alvo: build → push-registry → deploy-staging → smoke-tests → e2e-tests"
+          echo "Configure Railway deploy for branch develop when CLI/service is ready."
+          echo "See docs/project/platform-registry.md for staging resource URLs/IDs."
+
+      # - name: Install Railway CLI
+      #   run: curl -fsSL https://railway.app/install.sh | sh
+      # - name: Deploy
+      #   env:
+      #     RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      #   run: railway up --service ...
+
+  smoke-tests:
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    if: false # enable when staging URL exists
+    steps:
+      - run: echo "curl staging /health"

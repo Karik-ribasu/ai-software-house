@@ -1,0 +1,19 @@
+{
+  "slug": "playback-metering",
+  "title": "Playback metering",
+  "objective": "Calcular cobrança time-based ($0.00003/s) com threshold mínimo.",
+  "business_rules": [
+    "RN-010: seconds_played = end - start; ignorar abaixo do mínimo (ex.: 10s).",
+    "RN-011: amount = seconds_played * rate."
+  ],
+  "acceptance_criteria": [
+    "CA-010: Função de cálculo coberta por testes.",
+    "CA-011: Threshold configurável."
+  ],
+  "status": "Backlog",
+  "agents": [
+    "backend",
+    "frontend",
+    "qa"
+  ]
+}

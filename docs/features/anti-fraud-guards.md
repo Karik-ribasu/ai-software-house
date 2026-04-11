@@ -2,44 +2,44 @@
 
 ## Objetivo
 
-Reduzir abuso de streaming e saques no MVP com controles mínimos: duração mínima, skips, concorrência e opcional delay de saque.
+Mitigar abuso de playback e skips no MVP.
 
 ## Regras de negócio
 
-- RN-AF-001 a RN-AF-004 conforme PROJECT.md.
+- RN-070: Duração mínima; ignorar skips rápidos.
+- RN-071: Limitar concorrência de sessões por usuário.
+- RN-072: Mitigar loop da mesma track.
 
 ## Critérios de aceite
 
-- [ ] CA-001: Limiar mínimo de segundos aplicado server-side.
-- [ ] CA-002: Limite de sessões concorrentes por usuário aplicado.
-- [ ] CA-003: Heurística de skip/loop documentada e testada ao nível acordado.
-- [ ] CA-004: Withdrawal delay respeitado quando habilitado.
+- [ ] CA-070: Regras cobertas por testes.
+- [ ] CA-071: UX clara quando bloqueado.
 
 ## Escopo técnico
 
 ### Backend
 
-Regras centrais; métricas de detecção.
+APIs, repositórios e serviços alinhados a `PROJECT.md` e a esta feature.
 
 ### Frontend
 
-UX que não incentiva bypass óbvio (ex.: spam de play).
+Fluxos de UI necessários ao MVP.
 
-### Infraestrutura
+### Infra
 
-Rate limit / WAF opcional.
+Supabase migrations/RLS; sem secrets no repositório.
 
 ## Agentes responsáveis
 
-- Backend, Frontend, QA, Security.
+- Backend, Frontend, QA; Blockchain/DevOps quando indicado no Linear.
 
 ## Dependências
 
-- Playback, locking, deposits/withdrawals conforme superfície de abuso.
+Ver outras features em `docs/features/` (locking + metering + ledger).
 
 ## Tasks relacionadas
 
-_(Linear)_
+Ver projeto Linear **Spot3 MVP** — milestone **[Q1] Anti-fraud guards** (nomenclatura Q1-*).
 
 ## Status
 

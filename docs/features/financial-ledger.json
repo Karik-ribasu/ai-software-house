@@ -1,0 +1,19 @@
+{
+  "slug": "financial-ledger",
+  "title": "Financial ledger",
+  "objective": "Lançamentos por reprodução com estados pending→processing→paid.",
+  "business_rules": [
+    "RN-050: Cada lançamento com user, artist, track, seconds, amount, status.",
+    "RN-051: Transições explícitas; sem skip de estado."
+  ],
+  "acceptance_criteria": [
+    "CA-050: Máquina de estados testada.",
+    "CA-051: Auditoria mínima (append-only ou histórico)."
+  ],
+  "status": "Backlog",
+  "agents": [
+    "backend",
+    "frontend",
+    "qa"
+  ]
+}

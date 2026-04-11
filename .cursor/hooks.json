@@ -3,13 +3,13 @@
   "hooks": {
     "subagentStop": [
       {
-        "command": ".cursor/hooks/subagent-stop-reminder.sh",
-        "loop_limit": 5
+        "command": ".cursor/hooks/subagent-stop.sh",
+        "loop_limit": 8
       }
     ],
     "stop": [
       {
-        "command": ".cursor/hooks/stop-git-reminder.sh",
+        "command": ".cursor/hooks/stop.sh",
         "loop_limit": 5
       }
     ]

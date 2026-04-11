@@ -2,19 +2,17 @@
 name: orchestrator-cycle
 description: Ciclo do orchestrator — seleção de task, delegação com contexto rico, consolidação e avanço do backlog.
 ---
-# Orchestrator cycle
 
-## Objetivo
-Executar um ciclo de coordenação alinhado a **`/orchestrator`** ou ao orchestrator dentro de **`/run`**.
+# Orchestrator cycle
 
 ## Passos
 
-1. Ler `team-manifest.json` e backlog Linear (ou lista documentada).
-2. Escolher task por prioridade e dependências; verificar desbloqueio.
-3. Montar pacote de contexto: link Linear, `docs/features/*`, rules de feature, ADRs relevantes, SHAs de dependências.
-4. Delegar aos subagents corretos (labels/setor).
-5. Coletar relatórios em `docs/reports/`; compilar `*-final.md` quando a task principal fechar.
-6. Atualizar roadmap/features; criar issues filhas para pendências.
+1. Ler Linear projeto Spot3 MVP e milestones Q0/Q1.
+2. Ordenar por dependências e política QA-first.
+3. Montar pacote de contexto: feature `.json`, rules `.mdc`, ADRs, estado de plataforma (`platform-registry.json`).
+4. Delegar a subagent apropriado; monitorar até report ou bloqueio.
+5. Atualizar Notion closeout quando ciclo da issue terminar.
 
-## Retry
-Após `max_retry_cycles`, subdividir ou documentar bloqueio e seguir para próxima task desbloqueada.
+## Saídas
+
+- Próxima issue sugerida ou lista de bloqueios com owners.

@@ -2,44 +2,44 @@
 
 ## Objetivo
 
-Garantir que usuários não ouçam além do saldo disponível, reservando fundos durante sessões ativas via `balance_available` / `balance_locked`.
+Reservar saldo em play e liquidar em pause.
 
 ## Regras de negócio
 
-- RN-BL-001 a RN-BL-005 conforme [PROJECT.md](../../PROJECT.md) e `.cursor/rules/features/balance-locking.mdc`.
+- RN-020: No play: estimar custo, mover available→locked.
+- RN-021: No pause: debitar consumo, liberar locked não usado.
+- RN-022: Sem saldo → bloquear playback.
 
 ## Critérios de aceite
 
-- [ ] CA-001: Lock no play e unlock/debit no pause com consistência transacional.
-- [ ] CA-002: Playback bloqueado quando estimativa excede `balance_available`.
-- [ ] CA-003: Estados espelham `balance_total` proveniente da custódia on-chain.
-- [ ] CA-004: Testes de corrida / retry documentados ou cobertos.
+- [ ] CA-020: Transições atômicas no DB.
+- [ ] CA-021: Testes de concorrência básicos.
 
 ## Escopo técnico
 
 ### Backend
 
-Serviço de locking, política de estimativa de custo máximo por sessão.
+APIs, repositórios e serviços alinhados a `PROJECT.md` e a esta feature.
 
 ### Frontend
 
-Mensagens claras de saldo insuficiente; estados de loading.
+Fluxos de UI necessários ao MVP.
 
-### Infraestrutura
+### Infra
 
-N/A além de DB e métricas opcionais.
+Supabase migrations/RLS; sem secrets no repositório.
 
 ## Agentes responsáveis
 
-- Backend, QA, Security.
+- Backend, Frontend, QA; Blockchain/DevOps quando indicado no Linear.
 
 ## Dependências
 
-- Modelo de saldo e depósitos; integração com ledger ao fechar sessão.
+Ver outras features em `docs/features/` (locking + metering + ledger).
 
 ## Tasks relacionadas
 
-_(Linear)_
+Ver projeto Linear **Spot3 MVP** — milestone **[Q1] Balance locking** (nomenclatura Q1-*).
 
 ## Status
 

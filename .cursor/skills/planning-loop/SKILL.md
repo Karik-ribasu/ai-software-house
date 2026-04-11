@@ -1,20 +1,22 @@
 ---
 name: planning-loop
-description: Loop de planning — branch por issue, commits na branch, relatórios planning-* com branch e SHA, sem mover tasks para Done por planejamento isolado.
+description: Loop de planning — branch por issue, commits, reports planning-* no Notion com branch e SHA; não mover tasks para Done por planejamento isolado.
 ---
+
 # Planning loop
 
 ## Quando usar
-Comando **`/run planning`** ou primeira fase de **`/run`**.
+
+Somente no contexto do **slash command `/run`** (`.cursor/commands/run.md` → `.cursor/agents/run.md`), modo **`planning`** ou fase inicial do `/run` sem argumento. **Não** rode este loop a partir de chat solto.
 
 ## Passos
 
-1. Selecionar próxima task acionável no Linear (MCP) ou backlog documentado se Linear ainda não configurado.
-2. Se `.git` existe: `fetch`; criar ou fazer checkout da branch `workflow.branch_pattern` do `team-manifest.json`.
-3. Ler `docs/features/<slug>.md` e `.cursor/rules/features/<slug>.mdc`.
-4. Produzir ou atualizar `docs/reports/planning-<setor>-<ticket-id>.md` com plano, riscos, dependências.
-5. **Commit** na branch da issue; registrar **nome da branch** e **SHA** no relatório.
-6. **Não** marcar task de implementação como Done só com planning.
+1. Selecionar issue acionável no Linear (projeto `integrations.linear`).
+2. Criar/checkout branch `<action>/<ticket-id>/<slug>` conforme `team-manifest.json`.
+3. Produzir artefatos de planejamento (docs/Notion) **sem** implementação de produto além do necessário ao planejamento.
+4. `git commit` na branch da issue; registrar **branch + SHA** no Notion em `Spot3 / 05 Agent Reports / 01 Planning / ...`.
+5. **Não** marcar issue como Done apenas por planning.
 
-## Parada honesta
-Falta de escopo, dependência não concluída ou ambiguidade → documentar e escalar orchestrator.
+## Saída
+
+- Link do report Notion + SHA + branch retornados ao orchestrator/`/run`.

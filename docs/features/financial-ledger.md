@@ -2,44 +2,43 @@
 
 ## Objetivo
 
-Registrar toda atividade financeira off-chain com trilha auditável e estados até liquidação on-chain em batch.
+Lançamentos por reprodução com estados pending→processing→paid.
 
 ## Regras de negócio
 
-- RN-LG-001 a RN-LG-003 conforme PROJECT.md (campos, status pending → processing → paid).
+- RN-050: Cada lançamento com user, artist, track, seconds, amount, status.
+- RN-051: Transições explícitas; sem skip de estado.
 
 ## Critérios de aceite
 
-- [ ] CA-001: Inserção idempotente onde aplicável (ex.: chave de sessão/fechamento).
-- [ ] CA-002: Consultas de agregação por artista para pipeline de payout.
-- [ ] CA-003: Transições de status válidas apenas na ordem definida.
-- [ ] CA-004: Relatório de reconciliação exportável ou query documentada.
+- [ ] CA-050: Máquina de estados testada.
+- [ ] CA-051: Auditoria mínima (append-only ou histórico).
 
 ## Escopo técnico
 
 ### Backend
 
-Tabelas ledger, serviços de append, integração com fechamento de sessão e job de payout.
+APIs, repositórios e serviços alinhados a `PROJECT.md` e a esta feature.
 
 ### Frontend
 
-Visualização mínima opcional no MVP (admin); senão API-only.
+Fluxos de UI necessários ao MVP.
 
-### Infraestrutura
+### Infra
 
-Backups Supabase; RLS conforme papéis.
+Supabase migrations/RLS; sem secrets no repositório.
 
 ## Agentes responsáveis
 
-- Backend, QA; DevOps para política de backup.
+- Backend, Frontend, QA; Blockchain/DevOps quando indicado no Linear.
 
 ## Dependências
 
-- Playback + locking para gerar lançamentos.
+Ver outras features em `docs/features/` (locking + metering + ledger).
 
 ## Tasks relacionadas
 
-_(Linear)_
+Ver projeto Linear **Spot3 MVP** — milestone **[Q1] Financial ledger** (nomenclatura Q1-*).
 
 ## Status
 

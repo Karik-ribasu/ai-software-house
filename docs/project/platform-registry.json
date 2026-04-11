@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-04-11",
+  "repository": "ai-software-template / Spot3",
+  "platforms": [
+    {
+      "platform": "Linear",
+      "workspace": "spot3-app",
+      "resource_type": "Project",
+      "name": "Spot3 MVP",
+      "url": "https://linear.app/spot3-app/project/spot3-mvp-6ca0207f2f67",
+      "id": "8a97b794-a780-473c-845c-d94f7ab003f8",
+      "environment": "n/a",
+      "status": "active",
+      "notes": "Projeto novo criado no bootstrap; team Spot3 (key SPO)."
+    },
+    {
+      "platform": "Notion",
+      "workspace": "Notion (OAuth) — usuário self OK",
+      "resource_type": "Wiki hierarchy",
+      "name": "Spot3 (MCP bootstrap) + 01–07 + Agent Reports",
+      "url": "https://www.notion.so/33fe04b4c7cf81d4ae58ec7eac35081d",
+      "id": "33fe04b4-c7cf-81d4-ae58-ec7eac35081d",
+      "environment": "n/a",
+      "status": "active",
+      "notes": "Re-verificação 2026-04-11: notion-get-teams ainda vazio (sem teamspaces listados); notion-search continua sem hits no workspace. notion-create-pages funciona sem parent (páginas privadas no workspace). Raiz criada; filhos diretos 01 Project…07 Deploys; sob 05 Agent Reports: 01 Planning…05 Blocked. IDs filhos diretos: 01=33fe04b4-c7cf-8122-82b9-e3cfe807ffa6, 02=33fe04b4-c7cf-8136-9679-f5a53b2f455f, 03=33fe04b4-c7cf-81ab-aee0-df134b8e7c55, 04=33fe04b4-c7cf-816d-b8eb-e0f13b0fd822, 05=33fe04b4-c7cf-8157-9548-eb966a9fb044, 06=33fe04b4-c7cf-8112-bacd-fc6d4956114a, 07=33fe04b4-c7cf-8110-8ccd-eef3f4453fc8. Mover para teamspace público se desejado."
+    },
+    {
+      "platform": "Supabase",
+      "workspace": "org spot3 (slug xbebstwwzbdhxbebcljz)",
+      "resource_type": "Organization",
+      "name": "spot3",
+      "url": "https://supabase.com/dashboard/org/xbebstwwzbdhxbebcljz",
+      "id": "xbebstwwzbdhxbebcljz",
+      "environment": "n/a",
+      "status": "active",
+      "notes": "Org spot3. Segunda tentativa MCP 2026-04-11: create_project(\"spot3-mvp\", us-west-1) concluído com sucesso após liberação de quota. API pública do MVP: https://nvynccpoehuomgarojpz.supabase.co — sem anon/service_role neste arquivo."
+    },
+    {
+      "platform": "Supabase",
+      "workspace": "org spot3",
+      "resource_type": "Project",
+      "name": "spot3-mvp",
+      "url": "https://supabase.com/dashboard/project/nvynccpoehuomgarojpz",
+      "id": "nvynccpoehuomgarojpz",
+      "environment": "us-west-1",
+      "status": "ACTIVE_HEALTHY",
+      "notes": "Projeto dedicado Spot3 MVP (PostgreSQL 17). Configurar Auth/RLS/migrations no app; credenciais apenas em .env local / CI secrets."
+    },
+    {
+      "platform": "Supabase",
+      "workspace": "org spot3",
+      "resource_type": "Project",
+      "name": "Karik-ribasu's Project",
+      "url": "https://supabase.com/dashboard/project/stsjxcdkoiixpvmyfizn",
+      "id": "stsjxcdkoiixpvmyfizn",
+      "environment": "us-west-2",
+      "status": "ACTIVE_HEALTHY",
+      "notes": "Projeto legado na mesma org; pausar ou arquivar se não for mais necessário para liberar quota free no futuro."
+    },
+    {
+      "platform": "Railway",
+      "workspace": "Railway account",
+      "resource_type": "Project / environments",
+      "name": "spot3-staging | spot3-production (planejado)",
+      "url": null,
+      "id": null,
+      "environment": "staging | production",
+      "status": "blocked",
+      "notes": "MCP user-Railway: CLI railway não instalado no ambiente de execução ('railway' não reconhecido). Instalar Railway CLI, railway login, então create-project-and-link ou dashboard manual; duplicar serviços por ambiente."
+    },
+    {
+      "platform": "Render",
+      "workspace": "n/a",
+      "resource_type": "Service",
+      "name": "n/a",
+      "url": null,
+      "id": null,
+      "environment": "n/a",
+      "status": "not-used",
+      "notes": "Fallback apenas se Railway não suportar requisito documentado."
+    }
+  ],
+  "bootstrap_report_notion_path": "Spot3 / 05 Agent Reports / 02 Execution / 2026-Q2 / INIT-BOOTSTRAP / initialize-bootstrap",
+  "secrets_policy": "Nenhum secret, token ou connection string completa neste arquivo."
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "settlement-anti-fraud",
+  "title": "Settlement anti-fraud",
+  "objective": "Gates mínimos antes de promover liquidação e payouts.",
+  "business_rules": [
+    "RN-080: Cruzar métricas de playback com ledger antes de processing.",
+    "RN-081: Batch suspeito pode ser retido para revisão (política configurável)."
+  ],
+  "acceptance_criteria": [
+    "CA-080: Testes de gate com dados simulados.",
+    "CA-081: Documentar decisão em Notion quando retenção ocorrer."
+  ],
+  "status": "Backlog",
+  "agents": [
+    "backend",
+    "frontend",
+    "qa"
+  ]
+}

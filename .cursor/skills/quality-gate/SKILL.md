@@ -1,22 +1,18 @@
 ---
 name: quality-gate
-description: Quality gate — Git na branch correta, testes, cobertura, critérios de aceite, integração quando aplicável.
+description: Quality gate — testes, cobertura ≥90% nas áreas críticas, critérios de aceite, evidência Git (branch/SHA), integração com docker-compose.test quando aplicável.
 ---
+
 # Quality gate
 
-## Etapa Git
+## Checklist
 
-Com `.git`: confirmar commits na **branch da issue**; registrar branch e SHA no relatório do gate.
+1. Git: trabalho commitado na **branch correta** da issue.
+2. Unitários + cobertura; falha se abaixo do mínimo do manifesto para o escopo.
+3. Critérios de aceite da issue verificados (teste ou evidência manual registrada).
+4. Integração: subir `docker-compose.test.yml`, rodar suíte, derrubar volumes (`down -v`).
+5. Nota no Notion `03 Quality Gate` com resultados e SHAs.
 
-## Testes
-- Unitários completos; cobertura ≥ `team-manifest.json` → `workflow.min_coverage` (90%).
-- Cada critério de aceite deve ter cobertura de teste ou verificação explícita.
+## Integração CI
 
-## Integração
-Quando o repo tiver `docker-compose.test.yml`: subir stack de teste, rodar integração, derrubar volumes ao fim.
-
-## Falhas
-Documentar teste falho, esperado vs obtido, owner; repetir até `max_retry_cycles` ou escalar orchestrator.
-
-## Saída
-Arquivo `docs/reports/quality-gate-<ticket-id>.md` usando o template de agente quando couber.
+- Garantir que `.github/workflows/ci.yml` reflete comandos reais após scaffold.

@@ -1,0 +1,19 @@
+{
+  "slug": "deposits-withdrawals",
+  "title": "Deposits & withdrawals",
+  "objective": "Depósitos e saques via contrato com validação backend.",
+  "business_rules": [
+    "RN-040: Saques exigem validação backend antes de on-chain.",
+    "RN-041: Sem chaves de deploy no repositório."
+  ],
+  "acceptance_criteria": [
+    "CA-040: Fluxo feliz e erros cobertos por testes.",
+    "CA-041: Hardhat + testes integração smoke."
+  ],
+  "status": "Backlog",
+  "agents": [
+    "backend",
+    "frontend",
+    "qa"
+  ]
+}

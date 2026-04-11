@@ -1,74 +1,37 @@
-# Workflow de desenvolvimento — Spot3
+# Workflow de desenvolvimento
 
-Este documento descreve o fluxo humano e de agentes após o **bootstrap** (`/initialize`). Comandos canônicos: **`CURSOR.md`** e **`AGENTS.md`**.
+## Visão
 
-## Papéis
+O fluxo canônico é disparado **somente** pelo **slash command `/run`** do Cursor (`.cursor/commands/run.md` → agente `.cursor/agents/run.md`), com modos `planning` e `development`, suporte de **`.cursor/skills/`**, **hooks nativos** (`.cursor/hooks.json`: `subagentStop`, `stop`, `loop_limit`) e subagents em **`.cursor/agents/`**. **Não** simular o mesmo loop em chat genérico — isso contorna hooks e tende a abrir terminais bash extras.
 
-- **Orchestrator**: prioriza backlog (Linear), delega contexto, consolida relatórios; não implementa código de produto.
-- **Agentes especializados**: `backend`, `frontend`, `qa`, `devops`, `blockchain`, `security` — ver `.cursor/agents/*.md` e `team-manifest.json`.
+O **`/orchestrator`** (`.cursor/commands/orchestrator.md`) cobre coordenação manual sem substituir o loop completo.
 
-## Git: branch por task e commits
+## Git: branch por task e commits na branch
 
-1. Cada **issue do Linear** tem **uma branch** própria: `<action>/<ticket-id>/<título-kebab>`.
-2. Todo commit relacionado à issue ocorre **nessa branch**; mensagens **Conventional Commits** com id da issue no corpo.
-3. Relatórios em `docs/reports/` registram **branch** e **SHA(s)**.
-4. Ao mudar de issue no `/run`, **mudar de branch** antes de novas edições.
-5. Ao concluir uma task com implementação: fazer **push** da branch, abrir **PR**, mover a issue para **`Code Review`** e informar a **URL do PR**.
+1. Cada issue Linear → **uma branch** no padrão `<action>/<ticket-id>/<semantic-title-kebab>` (ver `team-manifest.json`).
+2. Commits **somente** nessa branch; mensagem Conventional Commits; corpo com id do ticket (`SPO-XX`).
+3. Reports no **Notion** (`Spot3 / 05 Agent Reports / ...`) incluem **branch** e **SHA(s)**.
+4. Ao concluir implementação: **push**, **PR** com `docs/templates/pull_request_template.md`, issue em **Code Review**, URL do PR retornada.
 
-## Comandos de entrada
+## Fases resumidas
 
-| Comando | Função |
-|---------|--------|
-| `/initialize` | Bootstrap inicial (artefatos, docs, scaffold, Linear se MCP disponível). Não reconcilia repo já bootstrapado. |
-| `/run planning` | Planejamento, relatórios `planning-*`; não concluir implementação só com isso. |
-| `/run development` | Implementação real; quality gate; commits na branch da issue; fechamento em `Code Review` com `push` + PR + URL. |
-| `/run` | `planning → development` quando desbloqueado e honesto, finalizando em `Code Review` quando houver implementação. |
-| `/orchestrator` | Triagem manual, kickoff, diagnóstico, consolidação pontual. |
+| Fase | Responsável | Saída |
+|------|-------------|--------|
+| Seleção | Orchestrator / `/run` | Issue priorizada, contexto de feature |
+| Planning | Subagents + skill planning-loop | Relatório Notion `planning-*`, sem Done indevido |
+| QA antecipado | QA | Testes/critérios conforme `CURSOR.md` Módulo 3 |
+| Implementação | BE / FE / DevOps / Blockchain | Código na branch da issue |
+| Quality gate | QA + skill quality-gate | Relatório + cobertura ≥ 90% onde exigido |
+| Closeout | Orchestrator + report-closeout | Consolidado Notion, PR, Code Review |
 
-## Governança arquitetural
+## Integrações
 
-1. `/initialize` é o momento oficial de definição da baseline arquitetural do repositório.
-2. A baseline fica registrada em:
-   - `team-manifest.json`
-   - `docs/adr/002-architecture-baseline.md`
-   - `.cursor/rules/architecture-baseline.mdc`
-3. Depois do bootstrap, `/run`, `orchestrator` e os specialists apenas **consomem** a baseline.
-4. Em fluxo normal, ninguém redecide:
-   - `Clean Architecture`
-   - `Hexagonal`
-   - `Atomic Design`
-   - `CSS Modules` como styling default
-   - política de `TDD`
-   - padrões on-chain de custódia e payout
-5. Se uma task exigir mudança de baseline:
-   - parar o fluxo normal
-   - escalar ao `orchestrator` e ao usuário
-   - atualizar manifesto, ADR e rules afetadas antes de continuar
+- **Linear:** estado da issue, milestone, labels por setor.
+- **Notion:** toda documentação volátil de execução; hierarquia `Spot3 / ...`.
+- **Docs locais:** apenas `docs/features/*` e `docs/project/*` em pares `.json`/`.md`.
 
-## Skills e hooks
+## Relação com artefatos
 
-- Skills: `.cursor/skills/*/SKILL.md` — ex.: `planning-loop`, `development-loop`, `quality-gate`, `linear-bootstrap`, `report-closeout`.
-- Hooks: `.cursor/hooks.json` — lembretes de branch/SHA ao encerrar subagents ou o agente principal.
-
-## Quality gate (resumo)
-
-1. **Git**: commits na branch correta (se `.git` presente).
-2. **Testes**: unitários; meta de cobertura em `team-manifest.json` (90%).
-3. **Aceite**: cada critério da issue verificado ou com teste associado.
-4. **Integração**: quando `docker-compose.test.yml` existir e for usado pelo projeto, subir stack isolada e derrubar ao fim.
-
-## CI/CD
-
-Pipelines em `.github/workflows/` — exclusivos para build/test/deploy do repositório, não para o “workflow” interno do Cursor.
-
-## Documentação de feature
-
-- Especificação: `docs/features/<slug>.md`
-- Regras de agente: `.cursor/rules/features/<slug>.mdc`
-- ADRs: `docs/adr/`
-
-## Novos contribuidores
-
-1. Ler `PROJECT.md`, `AGENTS.md`, `docs/adr/002-architecture-baseline.md`, `CONTRIBUTING.md`.
-2. Configurar ambiente usando `.env.example` (sem valores secretos).
-3. Seguir branch por issue e template de PR em `docs/templates/pull_request_template.md`.
+- `team-manifest.json` → `workflow.*`, agentes, cobertura mínima.
+- `.cursor/hooks.json` → limites de loop e lembretes de Git/Notion.
+- `.github/workflows/*` → CI/CD do repositório (validação em PR, deploy quando configurado).

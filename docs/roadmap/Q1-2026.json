@@ -1,0 +1,27 @@
+{
+  "quarter": "Q1-2026",
+  "objective": "MVP Spot3: streaming, billing off-chain, ledger, custódia e batch payouts Base, anti-fraude mínimo.",
+  "linear_project": {
+    "name": "Spot3 MVP",
+    "url": "https://linear.app/spot3-app/project/spot3-mvp-6ca0207f2f67",
+    "id": "8a97b794-a780-473c-845c-d94f7ab003f8"
+  },
+  "features": [
+    {"slug": "platform-scaffold", "priority": "high", "status": "backlog", "agents": ["backend", "frontend", "qa", "devops", "blockchain"], "milestone_title": "[Q0] Platform scaffold"},
+    {"slug": "playback-streaming", "priority": "high", "status": "backlog", "agents": ["backend", "frontend", "qa"], "milestone_title": "[Q1] Playback streaming"},
+    {"slug": "playback-metering", "priority": "high", "status": "backlog", "agents": ["backend", "frontend", "qa"], "milestone_title": "[Q1] Playback metering"},
+    {"slug": "balance-locking", "priority": "high", "status": "backlog", "agents": ["backend", "frontend", "qa"], "milestone_title": "[Q1] Balance locking"},
+    {"slug": "custody-balances", "priority": "high", "status": "backlog", "agents": ["backend", "frontend", "qa", "blockchain"], "milestone_title": "[Q1] Custody balances"},
+    {"slug": "deposits-withdrawals", "priority": "high", "status": "backlog", "agents": ["backend", "frontend", "qa", "blockchain"], "milestone_title": "[Q1] Deposits withdrawals"},
+    {"slug": "financial-ledger", "priority": "high", "status": "backlog", "agents": ["backend", "frontend", "qa", "devops"], "milestone_title": "[Q1] Financial ledger"},
+    {"slug": "batch-onchain-payouts", "priority": "high", "status": "backlog", "agents": ["backend", "frontend", "qa", "blockchain"], "milestone_title": "[Q1] Batch onchain payouts"},
+    {"slug": "anti-fraud-guards", "priority": "medium", "status": "backlog", "agents": ["backend", "frontend", "qa"], "milestone_title": "[Q1] Anti fraud guards"},
+    {"slug": "settlement-anti-fraud", "priority": "medium", "status": "backlog", "agents": ["backend", "frontend", "qa"], "milestone_title": "[Q1] Settlement antifraud"}
+  ],
+  "definition_of_done": [
+    "coverage_critical_paths_ge_90",
+    "docs_json_md_paired",
+    "staging_deploy_validated",
+    "adrs_updated"
+  ]
+}

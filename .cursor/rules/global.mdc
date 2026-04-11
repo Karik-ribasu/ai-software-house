@@ -15,13 +15,13 @@ alwaysApply: true
 - Siga Conventional Commits: feat|fix|docs|style|refactor|test|chore(escopo): descrição
 - Máximo 72 caracteres no título
 - Corpo do commit explica o "porquê", não só o "o quê"
-- Inclua o id da task Linear no corpo (ex.: `SPO-41`) quando o commit pertencer a uma issue
+- Inclua o id da task Linear no corpo (ex.: `SPO-91`) quando o commit pertencer a uma issue
 - Commits da issue devem ser feitos **apenas na branch dessa issue** (ver `CURSOR.md` e `docs/workflow.md`)
 
 ## Branches
 
-- Padrão: `<action>/<ticket-id>/<semantic-title-kebab>` (ver `team-manifest.json` → `workflow.branch_pattern`)
-- Uma branch dedicada por issue
+- Padrão: `<action>/<ticket-id>/<semantic-title-kebab-case>` (ver `team-manifest.json` → `workflow.branch_pattern`)
+- Uma branch dedicada por issue; não acople issues não relacionadas na mesma branch
 - NUNCA commite direto em `main` ou `develop` sem processo explícito
 - Ao trocar de issue no `/run`, troque de branch antes de novas edições
 
@@ -30,6 +30,7 @@ alwaysApply: true
 - Use o template em `docs/templates/pull_request_template.md`
 - Inclua descrição, tipo de mudança, testes, checklist
 - Ligue o PR à task no Linear
+- Ao concluir task implementada via `/run`: branch pushada, PR aberto, task em Code Review e URL do PR devolvida
 
 ## Qualidade
 
@@ -41,3 +42,9 @@ alwaysApply: true
 
 - Produto e regras de negócio: `PROJECT.md`
 - Processo e checklist: `CURSOR.md`
+
+## Cursor — `/run` vs chat
+
+- O **loop operacional** (Linear, branch por issue, planning/development, Notion, PR, delegação por subagents) existe **somente** quando o usuário dispara o **slash command `/run`** (`.cursor/commands/run.md` → `.cursor/agents/run.md`). **Não** simule esse loop inteiro em conversa genérica no Composer/Agent.
+- A continuidade após `stop` / `subagentStop` é responsabilidade dos **hooks** em `.cursor/hooks.json` (`loop_limit`, `followup_message`). **Não** abra terminais bash nem scripts shell **só** para orquestrar o passo seguinte do `/run`.
+- No chat fora do `/run`: respostas pontuais, explicações, edits localizados — use Shell apenas quando um comando concreto for necessário (git, testes, etc.), evitando disparar vários terminais em paralelo sem necessidade.

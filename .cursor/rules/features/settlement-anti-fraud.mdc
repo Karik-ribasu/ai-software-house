@@ -1,0 +1,12 @@
+---
+description: Regras — settlement e antifraud em lote (Spot3)
+alwaysApply: false
+---
+
+## Objetivo
+
+- Impedir promoção de liquidação/payout quando sinais de playback/ledger forem inconsistentes.
+
+## Política
+
+- Gates mínimos antes de `processing` / envio on-chain; retenção documentada no Notion quando aplicável.

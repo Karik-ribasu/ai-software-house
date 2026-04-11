@@ -1,25 +1,23 @@
 ---
 name: development-loop
-description: Loop de development — branch por issue, implementação real, quality gate, commits na branch, relatórios com SHA.
+description: Loop de development — branch por issue, implementação real, quality gate, push, PR, Code Review, URL do PR.
 ---
+
 # Development loop
 
 ## Quando usar
-Comando **`/run development`** ou segunda fase de **`/run`**.
 
-## Pré-requisitos
-
-- Relatório de **planning** canônico para a issue, **exceto** tasks estritamente de scaffold com escopo explícito na descrição (preferir sempre planning).
+Somente no contexto do **slash command `/run`** (`.cursor/commands/run.md` → `.cursor/agents/run.md`), modo **`development`**, após pré-requisitos de planning (quando exigidos). **Não** rode este loop a partir de chat solto.
 
 ## Passos
 
-1. Confirmar task e checkout da **branch da issue**.
-2. Implementar em `dev/` (código, contratos, CI, configs) conforme critérios de aceite.
-3. Executar lint/testes; corrigir até quality gate aceitável.
-4. Commits atômicos Conventional na branch da issue; corpo com id Linear.
-5. `docs/reports/execution-<setor>-<ticket-id>.md` e `quality-gate-<ticket-id>.md` com **branch** e **SHA(s)**.
-6. Fazer **push** da branch da issue, abrir **PR** com `docs/templates/pull_request_template.md`, mover a task no Linear para **`Code Review`** e devolver a **URL do PR**.
+1. Confirmar issue e branch; trocar de branch se a issue mudou.
+2. Implementar código/config/contratos/CI conforme escopo (**scaffold conta como implementação**).
+3. Executar lint/testes/cobertura conforme quality gate.
+4. Commits na branch da issue (Conventional + id Linear no corpo).
+5. Push; abrir PR com `docs/templates/pull_request_template.md`; mover issue para **Code Review**; devolver **URL do PR**.
+6. Reports de execução/quality no Notion com branch e SHAs.
 
-## Scaffold
+## Falhas
 
-Issues de plataforma devem produzir artefatos executáveis reais, não apenas documentação.
+- Se quality gate falhar após `max_retry_cycles`, escalar orchestrator com diagnóstico.

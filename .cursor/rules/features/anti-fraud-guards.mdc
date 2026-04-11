@@ -1,15 +1,11 @@
 ---
-description: Feature — medidas anti-fraude mínimas (Spot3 MVP)
+description: Regras — anti-fraude mínimo playback (Spot3 MVP)
 alwaysApply: false
 ---
 
-## Regras de negócio (PROJECT.md)
+## Controles
 
-- RN-AF-001: Duração mínima de playback para contabilizar (ex.: 10s).
-- RN-AF-002: Ignorar skips rápidos e padrões de loop abusivo na mesma faixa (heurísticas a detalhar na implementação).
-- RN-AF-003: Restringir **sessões concorrentes** por usuário.
-- RN-AF-004: Withdrawal delay opcional conforme `deposits-withdrawals`.
-
-## Observação
-
-Detalhes heurísticos não estão totalmente especificados no MVP; registrar decisões em ADRs ou na feature doc ao implementar.
+- Duração mínima de playback para contar cobrança.
+- Ignorar **rapid skips** e padrões de **loop** da mesma track (política configurável).
+- **Limitar sessões concorrentes** por usuário.
+- Opcional: **delay de saque**.

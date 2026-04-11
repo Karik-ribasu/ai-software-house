@@ -1,15 +1,12 @@
 ---
-description: Feature — depósitos e saques com custódia no contrato (Spot3)
+description: Regras — depósitos e saques (Spot3)
 alwaysApply: false
 ---
 
-## Regras de negócio (PROJECT.md)
+## Depósitos
 
-- RN-DW-001: Fundos custodiados no **smart contract**; backend espelha saldos.
-- RN-DW-002: Depósito do usuário via contrato → backend registra/atualiza saldo.
-- RN-DW-003: Saques exigem **validação backend** antes de execução on-chain.
-- RN-DW-004: Opcional: **withdrawal delay** (anti-fraude).
+- Usuário deposita valores arbitrários no contrato; backend registra/atualiza saldo espelhado.
 
-## Segurança
+## Saques
 
-- Nunca confiar só no cliente para saldo; reconciliar com eventos de chain e ledger.
+- Fluxo on-chain somente após checagens off-chain (saldo, bloqueios, política de delay opcional).

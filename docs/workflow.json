@@ -1,0 +1,27 @@
+{
+  "entry_commands": ["/run", "/orchestrator"],
+  "run_entry": {
+    "surface": "cursor_slash_command",
+    "command_files": [".cursor/commands/run.md", ".cursor/commands/orchestrator.md"],
+    "policy": "O loop operacional completo (branch/issue, Notion, PR, delegação) só via comando /run; continuidade após stop/subagentStop via hooks em .cursor/hooks.json; não usar Shell como driver do loop."
+  },
+  "run_modes": ["planning", "development", "default_sequential"],
+  "git": {
+    "branch_pattern": "<action>/<ticket-id>/<semantic-title-kebab>",
+    "issue_branch_required": true,
+    "commit_on_issue_branch_required_when_git": true,
+    "report_branch_and_shas_in_notion": true,
+    "pr_template_path": "docs/templates/pull_request_template.md",
+    "post_dev_status": "Code Review"
+  },
+  "notion_report_path_template": "Spot3 / 05 Agent Reports / {phase_group} / {quarter} / {ticket_id} / {phase}-{sector}",
+  "quality": {
+    "min_coverage_percent": 90,
+    "max_retry_cycles": 3
+  },
+  "artifacts": {
+    "manifest": "team-manifest.json",
+    "platform_registry": "docs/project/platform-registry.json",
+    "feature_docs_glob": "docs/features/*.json"
+  }
+}

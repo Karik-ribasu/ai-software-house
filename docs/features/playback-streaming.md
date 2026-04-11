@@ -1,49 +1,44 @@
-# Feature: Playback & streaming
+# Feature: Playback streaming
 
 ## Objetivo
 
-Rastrear reprodução em tempo real com sessões de play/pause e calcular uso off-chain para monetização por tempo, sem tocar blockchain durante o playback.
+Registrar sessões de playback (início em play, fim em pause/end) sem blockchain.
 
 ## Regras de negócio
 
-- RN-PB-001: Sessão inicia em play e encerra em pause/end.
-- RN-PB-002: Ignorar trechos abaixo do limiar mínimo (ex.: 10s).
-- RN-PB-003: Tarifa **$0.00003/s**; valor proporcional ao tempo.
-- RN-PB-004: Apenas artistas ouvidos recebem crédito downstream (ledger).
-- RN-PB-005: Nenhuma transação on-chain durante streaming.
+- RN-001: Uma sessão ativa por política de concorrência do MVP (ver anti-fraude).
+- RN-002: Timestamps confiáveis server-side.
 
 ## Critérios de aceite
 
-- [ ] CA-001: API cria e finaliza sessão com timestamps consistentes.
-- [ ] CA-002: Cálculo de `seconds_played` e `amount` conforme fórmula do PROJECT.md.
-- [ ] CA-003: Eventos ignorados quando abaixo do threshold configurável.
-- [ ] CA-004: Testes cobrem sucesso, edge (zero/negativo corrigido) e concorrência básica.
+- [ ] CA-001: API cria e encerra sessão idempotentemente.
+- [ ] CA-002: Nenhuma chamada on-chain no fluxo.
 
 ## Escopo técnico
 
 ### Backend
 
-Modelos `PlaybackSession`, serviços de start/end, integração com locking antes do play.
+APIs, repositórios e serviços alinhados a `PROJECT.md` e a esta feature.
 
 ### Frontend
 
-Controles de play/pause; feedback de erro; não bloquear UI em latência de API além de SLA definido.
+Fluxos de UI necessários ao MVP.
 
-### Infraestrutura
+### Infra
 
-Escalar filas/cron apenas se introduzidos; MVP pode ser síncrono com DB.
+Supabase migrations/RLS; sem secrets no repositório.
 
 ## Agentes responsáveis
 
-- Backend, Frontend, QA; Security para abuso em conjunto com anti-fraud.
+- Backend, Frontend, QA; Blockchain/DevOps quando indicado no Linear.
 
 ## Dependências
 
-- Balance locking (ordem: locking deve existir antes ou em paralelo com playback).
+Ver outras features em `docs/features/` (locking + metering + ledger).
 
 ## Tasks relacionadas
 
-_(Linear — após bootstrap MCP.)_
+Ver projeto Linear **Spot3 MVP** — milestone **[Q1] Playback streaming** (nomenclatura Q1-*).
 
 ## Status
 

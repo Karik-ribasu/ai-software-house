@@ -1,0 +1,23 @@
+{
+  "logging": {
+    "format": "json",
+    "required_fields": ["timestamp", "level", "service", "trace_id", "message", "context"],
+    "pii_policy": "minimize_and_never_log_secrets"
+  },
+  "tracing": {
+    "current": "trace_id_header",
+    "future": "OpenTelemetry OTLP"
+  },
+  "alerts": [
+    {"name": "uptime", "signal": "health_endpoint_failures", "target": "notify_oncall"},
+    {"name": "error_rate", "signal": "http_5xx_ratio", "target": "notify_team"},
+    {"name": "latency_p95", "signal": "api_latency_p95", "target": "notify_team"}
+  ],
+  "dora_metrics": [
+    "deployment_frequency",
+    "lead_time_for_changes",
+    "mean_time_to_restore",
+    "change_failure_rate"
+  ],
+  "notion_section": "Spot3 / 06 Observability"
+}

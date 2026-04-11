@@ -1,46 +1,29 @@
-# Stack isolada para testes de integração (baseline).
-# Ajuste imagens e portas quando server-core, webapp e Supabase local estiverem definidos.
+# Isolated stack for integration tests (CURSOR.md FASE 7 / Módulo 5 QA).
+# Usage: docker compose -f docker-compose.test.yml up -d && npm run test:integration && docker compose -f docker-compose.test.yml down -v
 
 services:
-  server-core:
-    build:
-      context: .
-      dockerfile: ./dev/server-core/Dockerfile
-    env_file:
-      - ./.env.example
-    ports:
-      - "3001:3001"
-    environment:
-      NODE_ENV: test
-      HOST: "0.0.0.0"
-      PORT: "3001"
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((response)=>process.exit(response.ok ? 0 : 1)).catch(()=>process.exit(1))"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-      start_period: 10s
-
-  # Substituir por Supabase local ou Postgres alinhado ao projeto quando disponível.
-  postgres:
+  postgres-test:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: spot3
       POSTGRES_PASSWORD: spot3_test
       POSTGRES_DB: spot3_test
     ports:
-      - "5433:5432"
+      - '5433:5432'
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U spot3 -d spot3_test"]
+      test: ['CMD-SHELL', 'pg_isready -U spot3 -d spot3_test']
       interval: 5s
-      timeout: 3s
-      retries: 10
+      timeout: 5s
+      retries: 5
+    networks: [spot3-test]
 
   wiremock:
     image: wiremock/wiremock:3.9.1
+    command: ['--global-response-templating']
     ports:
-      - "8080:8080"
+      - '8089:8080'
+    networks: [spot3-test]
 
 networks:
-  default:
-    name: spot3-test-net
+  spot3-test:
+    driver: bridge

@@ -1,0 +1,19 @@
+{
+  "slug": "batch-onchain-payouts",
+  "title": "Batch on-chain payouts",
+  "objective": "Agregar somas por artista e executar batchPayout.",
+  "business_rules": [
+    "RN-060: Agregar apenas lançamentos elegíveis pending.",
+    "RN-061: Após tx bem-sucedida, marcar paid de forma idempotente."
+  ],
+  "acceptance_criteria": [
+    "CA-060: batchPayout testado em Hardhat.",
+    "CA-061: Falha on-chain não corrompe ledger."
+  ],
+  "status": "Backlog",
+  "agents": [
+    "backend",
+    "frontend",
+    "qa"
+  ]
+}

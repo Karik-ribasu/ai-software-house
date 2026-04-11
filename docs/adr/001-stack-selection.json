@@ -1,0 +1,21 @@
+{
+  "id": "001",
+  "title": "Stack fixa Spot3",
+  "date": "2026-04-11",
+  "status": "Accepted",
+  "context": "Baixa latência off-chain, custódia on-chain seletiva, CI reprodutível.",
+  "decision": {
+    "language": "TypeScript strict",
+    "backend": "Fastify",
+    "data": "Supabase PostgreSQL + BaaS modules as adopted",
+    "frontend": "Next.js",
+    "blockchain_dev": "Solidity + Hardhat",
+    "blockchain_prod": "Base L2",
+    "hosting": "Railway",
+    "cicd": "GitHub Actions + Docker + Terraform"
+  },
+  "consequences": {
+    "positive": ["clear engineering contract", "aligned automation"],
+    "negative": ["stack changes require explicit ADR and migration"]
+  }
+}

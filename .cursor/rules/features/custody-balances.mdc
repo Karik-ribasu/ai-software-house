@@ -1,0 +1,13 @@
+---
+description: Regras — custódia e saldos espelhados (Spot3)
+alwaysApply: false
+---
+
+## Modelo
+
+- Fundos na **smart contract**; backend **espelha** saldos e regras de uso.
+- Invariantes: totais e disponíveis coerentes com eventos on-chain e ledger.
+
+## Saques
+
+- Saques exigem **validação backend** antes de interação on-chain.

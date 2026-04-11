@@ -1,0 +1,16 @@
+{
+  "sections": ["description", "change_type", "linear_task", "tests", "checklist"],
+  "change_type_options": ["feat", "fix", "refactor", "docs", "chore"],
+  "linear_task_placeholder": "SPO-__",
+  "tests": {
+    "unit": true,
+    "integration": true,
+    "coverage_min": 90
+  },
+  "checklist": [
+    "cursor_rules_compliance",
+    "no_secrets",
+    "docs_paired_update",
+    "linear_linked"
+  ]
+}

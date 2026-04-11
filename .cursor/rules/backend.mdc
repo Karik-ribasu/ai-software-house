@@ -1,34 +1,26 @@
 ---
-description: Backend Fastify + TypeScript + Supabase — APIs, domínio, RLS e validação
+description: Fastify + TypeScript + Supabase — backend Spot3
 alwaysApply: false
-globs:
-  - "dev/server-core/**"
+globs: ["**/apps/api/**", "**/packages/api/**", "**/backend/**", "**/src/server/**"]
 ---
 
-## Stack
+## Camada
 
-Fastify, TypeScript estrito, Supabase (`@supabase/supabase-js`). Código em `dev/server-core/`.
+- Hexagonal: domínio sem importar Fastify/Supabase diretamente.
+- Adapters: HTTP (Fastify), persistência (Supabase client server-side).
 
-## Baseline arquitetural
+## Supabase
 
-- Respeitar `Clean Architecture + Hexagonal + DDD-lite` definidos em `team-manifest.json` e `docs/adr/002-architecture-baseline.md`
-- Domínio não deve depender de `Fastify`, `Supabase`, HTTP DTOs ou detalhes de infraestrutura
-- Adaptadores traduzem entre bordas externas e o core; não inverter essa dependência por conveniência
-- Mudança dessa baseline só por revisão arquitetural formal
+- Service role **apenas** server-side e com escopo mínimo; nunca no browser.
+- Respeitar RLS quando usar chaves `anon` / JWT de usuário.
+- Migrations versionadas; SQL idempotente.
 
-## Práticas
+## API
 
-- Validação de entrada com schema (ex.: Zod) e type-provider quando adotado
-- Erros HTTP consistentes; não vazar stack trace em produção
-- Logging estruturado (campos: timestamp, level, service, trace_id, message, context) — ver `docs/observability.md`
-- Service role Supabase apenas server-side; respeitar RLS para chaves anon/authenticated
-- Paginação e limites em listagens; idempotência em operações financeiras críticas
+- Validação de entrada com schema (ex.: Zod + type provider Fastify).
+- Erros padronizados; nunca vazar stack trace em produção.
+- Paginação em listagens; timeouts explícitos em IO.
 
-## Domínio Spot3
+## Regras de produto
 
-- Playback, balance locking, ledger e jobs de agregação devem respeitar `PROJECT.md` e `.cursor/rules/features/*.mdc`
-- Nenhuma interação blockchain durante playback; chain só depósitos, saques e batch payouts
-
-## Referências
-
-- `PROJECT.md`, `docs/features/*`, `team-manifest.json`, `docs/adr/002-architecture-baseline.md`, `.cursor/rules/architecture-baseline.mdc`
+- **Sem** chamadas blockchain durante playback; apenas depósitos, saques e batch payouts conforme `PROJECT.md`.
