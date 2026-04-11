@@ -26,12 +26,28 @@ Código e infra versionados do produto ficam sob **`dev/`** (`webapp`, `server-c
 
 Resumo alinhado a `team-manifest.json` → `project.engineering_patterns`:
 
-- **DDD** para playback, ledger e custódia.
+- **Clean Architecture** como política de separação entre domínio e adaptadores.
+- **DDD-lite** para `playback`, `ledger`, `custody` e `settlement`.
 - **Hexagonal / ports-and-adapters** no backend Fastify.
-- **TDD** prioritário em regras financeiras e balance locking.
-- **Contratos**: checks-effects-interactions; batch payouts; sem secrets no repo.
+- **Atomic Design** para componentes compartilhados do frontend.
+- **CSS Modules + design tokens** como estratégia default de styling.
+- **QA-first + TDD** obrigatório em regras financeiras, balance locking, settlement e contratos.
+- **Contratos**: checks-effects-interactions; pull over push; sem secrets no repo.
 
 Critérios: registrar em ADRs apenas decisões realmente adotadas; evitar catálogo genérico sem aderência ao domínio.
+
+## Governança arquitetural
+
+- A baseline arquitetural do repositório é definida **uma única vez** pelo agent **`/initialize`**.
+- Fontes canônicas da baseline:
+  - `team-manifest.json` → `project.engineering_patterns` e `project.architecture_governance`
+  - `docs/adr/002-architecture-baseline.md`
+  - `.cursor/rules/architecture-baseline.mdc`
+- Depois do bootstrap, `/run`, `/orchestrator` e todos os specialists **consomem** a baseline; não podem redefinir arquitetura por task.
+- Mudanças em `Clean Architecture`, `Hexagonal`, `Atomic Design`, `CSS Modules`, política de `TDD` ou padrões on-chain só acontecem por:
+  - pedido explícito do usuário, ou
+  - nova restrição técnica, de segurança ou compliance que invalide a baseline
+- Toda revisão arquitetural exige atualização sincronizada de manifesto, ADR e rules/agents impactados antes da implementação continuar.
 
 ## Git: branch por issue e commits
 
@@ -69,6 +85,7 @@ Detalhes: **`docs/workflow.md`**.
 
 1. **`CURSOR.md`** — processo de bootstrap, fases, checklist, política Linear/Git.  
 2. **`PROJECT.md`** — produto Spot3, modelo econômico, ledger, locking, payouts.  
-3. **`docs/workflow.md`** — fluxo para contribuidores e integração com `/run`.
+3. **`docs/adr/002-architecture-baseline.md`** — baseline arquitetural única do repositório.  
+4. **`docs/workflow.md`** — fluxo para contribuidores e integração com `/run`.
 
 Próximo passo após bootstrap: **`/run`** (geralmente `development` na primeira issue de scaffold/plataforma).

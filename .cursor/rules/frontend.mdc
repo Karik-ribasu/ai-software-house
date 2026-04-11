@@ -1,0 +1,29 @@
+---
+description: Frontend Next.js + TypeScript — UI, auth Supabase, a11y e performance
+alwaysApply: false
+globs:
+  - "dev/webapp/**"
+---
+
+## Stack
+
+Next.js (App Router preferencial quando o scaffold consolidar), TypeScript. Código em `dev/webapp/`.
+
+## Baseline arquitetural
+
+- Respeitar a baseline de frontend em `team-manifest.json` e `docs/adr/002-architecture-baseline.md`
+- `Atomic Design` vale para componentes compartilhados e design system; páginas e fluxos seguem composição `feature-first`
+- Estratégia default de styling: `CSS Modules + design tokens`
+- Não introduzir `styled-components`, `Tailwind` ou nova stack de styling sem revisão arquitetural formal
+
+## Práticas
+
+- Tratar loading, erro e vazio em fluxos de streaming e carteira
+- Acessibilidade: labels, roles, foco, WCAG AA mínimo
+- Mobile-first e responsivo
+- Chamadas a API com tratamento de erro e retry onde fizer sentido
+- Auth: separar cliente browser vs server conforme padrão Supabase do projeto
+
+## Referências
+
+- `PROJECT.md`, `docs/features/*`, `team-manifest.json`, `docs/adr/002-architecture-baseline.md`, `.cursor/rules/architecture-baseline.mdc`

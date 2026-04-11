@@ -1,0 +1,34 @@
+---
+description: Backend Fastify + TypeScript + Supabase — APIs, domínio, RLS e validação
+alwaysApply: false
+globs:
+  - "dev/server-core/**"
+---
+
+## Stack
+
+Fastify, TypeScript estrito, Supabase (`@supabase/supabase-js`). Código em `dev/server-core/`.
+
+## Baseline arquitetural
+
+- Respeitar `Clean Architecture + Hexagonal + DDD-lite` definidos em `team-manifest.json` e `docs/adr/002-architecture-baseline.md`
+- Domínio não deve depender de `Fastify`, `Supabase`, HTTP DTOs ou detalhes de infraestrutura
+- Adaptadores traduzem entre bordas externas e o core; não inverter essa dependência por conveniência
+- Mudança dessa baseline só por revisão arquitetural formal
+
+## Práticas
+
+- Validação de entrada com schema (ex.: Zod) e type-provider quando adotado
+- Erros HTTP consistentes; não vazar stack trace em produção
+- Logging estruturado (campos: timestamp, level, service, trace_id, message, context) — ver `docs/observability.md`
+- Service role Supabase apenas server-side; respeitar RLS para chaves anon/authenticated
+- Paginação e limites em listagens; idempotência em operações financeiras críticas
+
+## Domínio Spot3
+
+- Playback, balance locking, ledger e jobs de agregação devem respeitar `PROJECT.md` e `.cursor/rules/features/*.mdc`
+- Nenhuma interação blockchain durante playback; chain só depósitos, saques e batch payouts
+
+## Referências
+
+- `PROJECT.md`, `docs/features/*`, `team-manifest.json`, `docs/adr/002-architecture-baseline.md`, `.cursor/rules/architecture-baseline.mdc`

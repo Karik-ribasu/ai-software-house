@@ -1,0 +1,28 @@
+---
+description: DevOps — Docker, GitHub Actions, Railway, Terraform, secrets
+alwaysApply: false
+globs:
+  - ".github/**"
+  - "dev/terraform/**"
+  - "**/Dockerfile*"
+  - "docker-compose*.yml"
+---
+
+## Containers e CI
+
+- Docker multi-stage quando aplicável; healthcheck em todo serviço exposto (`/health`)
+- GitHub Actions: falha rápida por stage; caches de dependências
+- Não usar tag `:latest` em imagens de produção; preferir SHA ou semver
+
+## Secrets e config
+
+- Supabase URL/keys e RPC apenas via variáveis de ambiente ou secret manager
+- Manter `.env.example` sincronizado; nunca commitar `.env`
+
+## Terraform
+
+- Código em `dev/terraform/`; backends e providers documentados; sem credenciais no estado local versionado
+
+## Observabilidade
+
+- Logs estruturados; métricas DORA atualizadas no processo de deploy — `docs/observability.md`

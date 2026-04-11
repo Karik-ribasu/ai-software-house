@@ -1,0 +1,43 @@
+---
+description: Regras globais do projeto — aplicadas a todos os agentes
+alwaysApply: true
+---
+
+## Segurança
+
+- NUNCA commite secrets, API keys, tokens ou senhas
+- NUNCA use `console.log` com dados sensíveis em produção
+- SEMPRE valide e sanitize inputs no servidor
+- Siga OWASP Top 10 como checklist mínimo
+
+## Commits
+
+- Siga Conventional Commits: feat|fix|docs|style|refactor|test|chore(escopo): descrição
+- Máximo 72 caracteres no título
+- Corpo do commit explica o "porquê", não só o "o quê"
+- Inclua o id da task Linear no corpo (ex.: `SPO-41`) quando o commit pertencer a uma issue
+- Commits da issue devem ser feitos **apenas na branch dessa issue** (ver `CURSOR.md` e `docs/workflow.md`)
+
+## Branches
+
+- Padrão: `<action>/<ticket-id>/<semantic-title-kebab>` (ver `team-manifest.json` → `workflow.branch_pattern`)
+- Uma branch dedicada por issue
+- NUNCA commite direto em `main` ou `develop` sem processo explícito
+- Ao trocar de issue no `/run`, troque de branch antes de novas edições
+
+## Pull Requests
+
+- Use o template em `docs/templates/pull_request_template.md`
+- Inclua descrição, tipo de mudança, testes, checklist
+- Ligue o PR à task no Linear
+
+## Qualidade
+
+- Cobertura mínima de testes: ver `team-manifest.json` → `workflow.min_coverage` (90%)
+- Zero warnings de linting não resolvidos antes do merge
+- Sem código comentado sem justificativa em TODO/FIXME com ticket linkado
+
+## Fontes canônicas
+
+- Produto e regras de negócio: `PROJECT.md`
+- Processo e checklist: `CURSOR.md`

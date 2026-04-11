@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "hooks": {
+    "subagentStop": [
+      {
+        "command": ".cursor/hooks/subagent-stop-reminder.sh",
+        "loop_limit": 5
+      }
+    ],
+    "stop": [
+      {
+        "command": ".cursor/hooks/stop-git-reminder.sh",
+        "loop_limit": 5
+      }
+    ]
+  }
+}

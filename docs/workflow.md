@@ -25,6 +25,26 @@ Este documento descreve o fluxo humano e de agentes após o **bootstrap** (`/ini
 | `/run` | `planning → development` quando desbloqueado e honesto, finalizando em `Code Review` quando houver implementação. |
 | `/orchestrator` | Triagem manual, kickoff, diagnóstico, consolidação pontual. |
 
+## Governança arquitetural
+
+1. `/initialize` é o momento oficial de definição da baseline arquitetural do repositório.
+2. A baseline fica registrada em:
+   - `team-manifest.json`
+   - `docs/adr/002-architecture-baseline.md`
+   - `.cursor/rules/architecture-baseline.mdc`
+3. Depois do bootstrap, `/run`, `orchestrator` e os specialists apenas **consomem** a baseline.
+4. Em fluxo normal, ninguém redecide:
+   - `Clean Architecture`
+   - `Hexagonal`
+   - `Atomic Design`
+   - `CSS Modules` como styling default
+   - política de `TDD`
+   - padrões on-chain de custódia e payout
+5. Se uma task exigir mudança de baseline:
+   - parar o fluxo normal
+   - escalar ao `orchestrator` e ao usuário
+   - atualizar manifesto, ADR e rules afetadas antes de continuar
+
 ## Skills e hooks
 
 - Skills: `.cursor/skills/*/SKILL.md` — ex.: `planning-loop`, `development-loop`, `quality-gate`, `linear-bootstrap`, `report-closeout`.
@@ -49,6 +69,6 @@ Pipelines em `.github/workflows/` — exclusivos para build/test/deploy do repos
 
 ## Novos contribuidores
 
-1. Ler `PROJECT.md`, `AGENTS.md`, `CONTRIBUTING.md`.
+1. Ler `PROJECT.md`, `AGENTS.md`, `docs/adr/002-architecture-baseline.md`, `CONTRIBUTING.md`.
 2. Configurar ambiente usando `.env.example` (sem valores secretos).
 3. Seguir branch por issue e template de PR em `docs/templates/pull_request_template.md`.

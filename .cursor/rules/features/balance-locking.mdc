@@ -1,0 +1,17 @@
+---
+description: Feature — balance locking off-chain (Spot3)
+alwaysApply: false
+---
+
+## Regras de negócio (PROJECT.md)
+
+- RN-BL-001: Campos: `balance_total` (espelho on-chain), `balance_available`, `balance_locked`.
+- RN-BL-002: No **play**: estimar custo, **lock** — reduzir `balance_available`, aumentar `balance_locked`.
+- RN-BL-003: Durante playback: apenas tracking off-chain.
+- RN-BL-004: No **pause**: calcular custo real, debitar, liberar lock não usado.
+- RN-BL-005: Saldo insuficiente → bloquear playback.
+
+## Consistência
+
+- Transações de DB ou padrões equivalentes para evitar race em lock/unlock.
+- Integrar com ledger ao consolidar débito real pós-sessão.

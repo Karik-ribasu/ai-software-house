@@ -19,6 +19,58 @@ A stack abaixo é **fixa**. Não substitua, não reinterprete e não troque por 
 | Conteinerização | Docker |
 | Infraestrutura como código | Terraform |
 
+POLÍTICA OFICIAL DE PLATAFORMAS E MCPS (obrigatória)
+As plataformas abaixo têm papel **oficial** no projeto e não devem ser trocadas por preferência pessoal:
+
+- **Linear**: ferramenta canônica de tracking operacional. Use para **projeto**, **phases**, **epics/milestones**, **tasks** e **status**. Toda gestão de backlog e progresso deve acontecer no Linear via MCP quando disponível.
+- **Notion**: ferramenta canônica de documentação colaborativa do projeto. Use para documentar **projeto**, **features**, **infraestrutura**, **MCPs e plataformas**, **reports de agents**, **observabilidade** e **deploys**. **Reports de agents não devem existir em `docs/` locais**; eles vivem apenas no Notion. Documentação local versionada fica restrita a **docs de projeto** e **docs de feature**, sempre em par `.json` + `.md`, e deve permanecer alinhada ao conteúdo do Notion.
+- **Supabase**: plataforma oficial para **banco de dados** e demais capacidades BaaS adotadas no projeto. Criação, evolução e gestão de banco de dados devem ser tratadas como responsabilidade primária do Supabase.
+- **Railway**: plataforma **preferencial e padrão** para criar e gerenciar os ambientes de **staging** e **production**.
+- **Render**: usar **apenas** como fallback, e somente quando o Railway **não suportar** tecnicamente alguma aplicação, serviço ou requisito necessário do projeto. Nunca adotar Render por conveniência ou preferência sem racional documentado.
+
+REGRA DE BOOTSTRAP DAS PLATAFORMAS (obrigatória)
+
+- Durante o **bootstrap**, crie os recursos necessários **do zero** nas plataformas oficiais do projeto.
+- **Não** reutilize projeto, app, banco, estrutura de páginas ou ambiente antigo como atalho, salvo o **workspace/account/team** já existente da plataforma.
+- O bootstrap deve criar, quando aplicável ao projeto:
+  - **Linear**: projeto, phases, epics/milestones, labels, issues e status operacionais necessários
+  - **Notion**: estrutura raiz `Spot3 / ...` e suas páginas/pastas oficiais
+  - **Supabase**: projeto, banco de dados e configuração inicial do stack BaaS
+  - **Railway**: projeto/serviços e ambientes de **staging** e **production**
+  - **Render**: **não criar por padrão**; criar somente se o Railway não suportar alguma necessidade real do projeto
+- Toda exceção de reaproveitamento ou criação parcial deve ser documentada com racional explícito.
+
+POLÍTICA OFICIAL DE DOCUMENTAÇÃO LOCAL E NOTION (obrigatória)
+
+- **Não** manter `docs/reports/` nem relatórios locais versionados. Todos os reports de agents (`planning`, `execution`, `quality-gate`, `closeout`, `blocked`) devem ser escritos no **Notion**.
+- A documentação local versionada fica restrita a dois tipos:
+  - **docs de projeto**
+  - **docs de feature**
+- Toda doc local deve existir em duas representações com o **mesmo basename e caminho lógico**:
+  - **`.json`**: uso exclusivo dos agents e automações
+  - **`.md`**: uso humano, leitura manual e revisão; deve ser legível e bem estruturado
+- Quando um agent ler documentação local para raciocínio estruturado, **prefira `.json`**. Quando produzir ou atualizar documentação para pessoas, **mantenha `.md`** consistente com o `.json`.
+- Sempre que uma doc local for criada ou alterada, atualize **as duas versões** na mesma mudança.
+- Exemplos válidos:
+  - `docs/roadmap/Q1-2026.json` + `docs/roadmap/Q1-2026.md`
+  - `docs/features/custody-balances.json` + `docs/features/custody-balances.md`
+  - `docs/workflow.json` + `docs/workflow.md`
+- Deve existir também um **registro local obrigatório das plataformas/bootstrap**:
+  - `docs/project/platform-registry.json`
+  - `docs/project/platform-registry.md`
+- Estrutura definitiva do Notion (hierarquia de páginas/pastas):
+  - `Spot3 / 01 Project`
+  - `Spot3 / 02 Features`
+  - `Spot3 / 03 Infrastructure`
+  - `Spot3 / 04 MCPs and Platforms`
+  - `Spot3 / 05 Agent Reports / 01 Planning`
+  - `Spot3 / 05 Agent Reports / 02 Execution`
+  - `Spot3 / 05 Agent Reports / 03 Quality Gate`
+  - `Spot3 / 05 Agent Reports / 04 Closeout`
+  - `Spot3 / 05 Agent Reports / 05 Blocked`
+  - `Spot3 / 06 Observability`
+  - `Spot3 / 07 Deploys`
+
 **Testes on-chain:** obrigatório manter, no mínimo, **testes unitários** (comportamento por contrato/função) e **testes de integração** (fluxos que envolvem mais de um contrato ou interação com a rede Hardhat local), na stack Hardhat adotada pelo repositório.
 
 **Scaffold e `/run development`:** o comando **`/run development` executa implementação de verdade** — criação e alteração de código, configuração, contratos, pipelines, etc. **Scaffold do monorepo (backend, frontend, pacote `contracts` com Hardhat, CI mínima, `.env.example`) não é “pré-requisito externo” ao desenvolvimento: é trabalho de desenvolvimento.** Deve existir **milestone e issues no Linear** para scaffold/plataforma (ver FASE 5.0.1). Enquanto o repositório ainda não tiver esses artefatos, a **próxima issue prioritária de development** é precisamente a de scaffold — e o agent loop **implementa** esse scaffold, sem usar “falta de package.json” como desculpa para não codar.
@@ -29,7 +81,7 @@ A stack abaixo é **fixa**. Não substitua, não reinterprete e não troque por 
 - O manifesto deve incluir `workflow.issue_branch_required` e `workflow.commit_on_issue_branch_required_when_git` como `true` (ver FASE 1.2).
 - **Antes** de alterar arquivos para a issue atual: sincronizar a branch default se houver `remote`; criar ou fazer **checkout** da branch da issue.
 - **Todo** commit relacionado à issue fica **nessa branch**; corpo do commit referencia o ticket (ex.: `SPO-41`).
-- Ao encerrar um ciclo de **planning** ou **development** para a issue: árvore **commitada**; relatórios em `docs/reports/` (`planning-*`, `execution-*`, `quality-gate-*`, closeout) registram **nome da branch** e **SHA(s)**.
+- Ao encerrar um ciclo de **planning** ou **development** para a issue: árvore **commitada**; os relatórios no **Notion** (`Spot3 / 05 Agent Reports / ...`) registram **nome da branch** e **SHA(s)**.
 - Ao encerrar uma issue com implementação concluída e quality gate aceitável: fazer **push** da branch, abrir **PR** com `docs/templates/pull_request_template.md`, mover a task do Linear para **`Code Review`** e informar/registrar a **URL do PR**.
 - **Não** marcar issue de implementação como `Done` com mudanças só na working tree, sem commit na branch da task, sem **push**, sem **PR** ou sem passagem por **`Code Review`**, salvo **bloqueio documentado**.
 - Detalhe operacional canônico: `docs/workflow.md`, skills `.cursor/skills/planning-loop` e `.cursor/skills/development-loop`, quality gate e hooks em `.cursor/hooks/`.
@@ -146,7 +198,7 @@ Esse arquivo deve funcionar como instrução global legível para agentes. Inclu
 - Visão geral do projeto
 - Stack fixa e complementos vindos do README/PROJECT
 - Padrões arquiteturais, de design, testes e UI selecionados para o projeto, com racional curto e critérios de uso
-- Convenções de branch (uma branch por issue do Linear), commit na branch da task, registro de branch/SHA em `docs/reports/`, PR, lint, teste e coverage — alinhado ao bloco **Git — branch por task** no início deste documento e a `docs/workflow.md`
+- Convenções de branch (uma branch por issue do Linear), commit na branch da task, registro de branch/SHA nos **reports do Notion**, PR, lint, teste e coverage — alinhado ao bloco **Git — branch por task** no início deste documento e a `docs/workflow.md`
 - Comandos de entrada recomendados do repositório (`/run` como entrada principal, com modos `planning` e `development`, e `/orchestrator` para coordenação manual/pontual)
 - Relação entre `AGENTS.md`, `.cursor/rules/`, `.cursor/agents/`, `.cursor/skills/`, `.cursor/hooks.json` e `.github/workflows/`
 - Quais comandos e documentos são a referência canônica do repositório
@@ -175,7 +227,7 @@ Suas regras de código estão em `.cursor/rules/<setor>.mdc`.
 2. Confirme que a branch correta está criada conforme padrão do team-manifest
 3. Atualize o status da task para "In Progress"
 4. <passos específicos do agente>
-5. Ao finalizar, gere seu relatório em docs/reports/<phase>-<setor>-<ticket-id>.md
+5. Ao finalizar, gere seu relatório no Notion em `Spot3 / 05 Agent Reports / <phase-group> / <quarter> / <ticket-id> / <phase>-<setor>`
 6. Atualize o status da task para o próximo estágio
 
 ## Escalation Rules
@@ -184,10 +236,10 @@ Suas regras de código estão em `.cursor/rules/<setor>.mdc`.
 - Se encontrar ambiguidade em regra de negócio: escale com pergunta específica, não assuma
 
 ## Report Format
-Use o template em docs/templates/agent_report_template.md
+Use o template canônico de reports no Notion definido na FASE 4
 Crie os seguintes arquivos:
 `.cursor/agents/run.md` — Comando/fachada principal chamado via `/run`. Deve suportar: `/run planning` para planejamento documental sem mover tasks para `Done`, `/run development` para implementação usando relatórios de planning como pré-requisito, e `/run` sem argumento para executar `planning -> development` em sequência quando isso for honesto e possível. Deve **impor branch por issue e commits na branch** quando `.git` existir, e ao concluir implementação deve **pushar a branch, abrir PR, mover a issue para `Code Review` e retornar a URL do PR**.
-`.cursor/agents/orchestrator.md` — Orquestrador principal. Não implementa nada. Lê backlog do Linear, distribui tasks, monitora progresso, compila relatórios finais e fecha tasks.
+`.cursor/agents/orchestrator.md` — Orquestrador principal. Não implementa nada. Lê backlog do Linear, distribui tasks, monitora progresso, compila relatórios finais no Notion e fecha tasks.
 `.cursor/agents/backend.md` — Especialista em API, lógica de negócio, banco de dados, autenticação, performance de queries e segurança de endpoints.
 `.cursor/agents/frontend.md` — Especialista em UI/UX, componentes, gerenciamento de estado, integração com APIs, acessibilidade e responsividade.
 `.cursor/agents/qa.md` — Especialista em estratégia de testes do projeto (**TDD** quando selecionado no contexto), testes unitários, de integração e E2E. Responsável por definir critérios de qualidade e validar cobertura. Sempre trabalha antes dos demais.
@@ -199,12 +251,12 @@ Se identificados no projeto, crie também: `.cursor/agents/designer.md`, `.curso
 Use `.cursor/skills/` para workflows reutilizáveis do agent loop. Cada skill deve ficar em sua própria pasta contendo `SKILL.md` com frontmatter `name` e `description`.
 
 Crie no mínimo:
-`.cursor/skills/planning-loop/SKILL.md` — loop de planning: seleção da próxima task acionável para planejamento, **branch por issue + commits na branch**, geração de relatórios `planning-*` (com branch e SHA) e parada honesta sem mover tasks para `Done`
+`.cursor/skills/planning-loop/SKILL.md` — loop de planning: seleção da próxima task acionável para planejamento, **branch por issue + commits na branch**, geração de reports `planning-*` no Notion (com branch e SHA) e parada honesta sem mover tasks para `Done`
 `.cursor/skills/development-loop/SKILL.md` — loop de development: **branch por issue + commits na branch**, implementação a partir de planning existente, com quality gate (incl. evidência Git), **push da branch, abertura de PR, avanço para `Code Review`** e retorno honesto da URL do PR
 `.cursor/skills/orchestrator-cycle/SKILL.md` — seleção de task, delegação, consolidação de contexto e avanço do ciclo
 `.cursor/skills/linear-bootstrap/SKILL.md` — criação do projeto Linear, milestones/Epics e tasks iniciais
 `.cursor/skills/quality-gate/SKILL.md` — validação de testes, cobertura, critérios de aceite e integração
-`.cursor/skills/report-closeout/SKILL.md` — consolidação de relatórios, atualização de status e fechamento da task/feature
+`.cursor/skills/report-closeout/SKILL.md` — consolidação de reports no Notion, atualização de status e fechamento da task/feature
 
 FASE 3 — CURSOR RULES
 Crie as regras do repositório em múltiplas camadas.
@@ -267,9 +319,55 @@ blockchain.mdc — Solidity (versionamento e estilo acordados no repo), Hardhat 
 Para cada feature identificada no README, crie .cursor/rules/features/<feature-slug>.mdc com as regras de negócio específicas daquela feature, extraídas do README.
 
 FASE 4 — ESTRUTURA DE DOCUMENTAÇÃO
+Use o **MCP do Notion** como superfície principal de documentação colaborativa do projeto.
+
+Regras obrigatórias desta fase:
+
+- **Não** crie `docs/reports/` nem `agent_report_template.md` local.
+- Os únicos artefatos de documentação versionados localmente são:
+  - **docs de projeto**
+  - **docs de feature**
+- Toda doc local deve existir em **duas versões pareadas**:
+  - `.json` para consumo dos agents
+  - `.md` para consumo humano, com escrita legível
+- Infraestrutura, MCPs/plataformas, reports de agents, observabilidade e deploys devem existir no **Notion**; quando também houver espelho local por serem docs de projeto, mantenha o conteúdo coerente entre Notion, `.json` e `.md`.
+
+Estrutura definitiva do Notion:
+
+- `Spot3 / 01 Project`
+- `Spot3 / 02 Features`
+- `Spot3 / 03 Infrastructure`
+- `Spot3 / 04 MCPs and Platforms`
+- `Spot3 / 05 Agent Reports / 01 Planning`
+- `Spot3 / 05 Agent Reports / 02 Execution`
+- `Spot3 / 05 Agent Reports / 03 Quality Gate`
+- `Spot3 / 05 Agent Reports / 04 Closeout`
+- `Spot3 / 05 Agent Reports / 05 Blocked`
+- `Spot3 / 06 Observability`
+- `Spot3 / 07 Deploys`
+
 Crie a seguinte estrutura de pastas e arquivos:
-4.1 Roadmap
-Crie docs/roadmap/Q1-<ano-atual>.md:
+4.1 Docs de projeto (local: `.json` + `.md`)
+Para cada doc de projeto, crie **as duas versões** com o mesmo basename:
+
+- `docs/roadmap/Q1-<ano-atual>.json`
+- `docs/roadmap/Q1-<ano-atual>.md`
+- `docs/project/platform-registry.json`
+- `docs/project/platform-registry.md`
+- `docs/workflow.json`
+- `docs/workflow.md`
+- `docs/observability.json`
+- `docs/observability.md`
+- `CONTRIBUTING.json`
+- `CONTRIBUTING.md`
+- `docs/adr/README.json`
+- `docs/adr/README.md`
+- `docs/adr/001-stack-selection.json`
+- `docs/adr/001-stack-selection.md`
+- `docs/templates/pull_request_template.json`
+- `docs/templates/pull_request_template.md`
+
+`docs/roadmap/Q1-<ano-atual>.md`:
 markdown# Roadmap Q1-<ano>
 
 ## Objetivo do Quarter
@@ -291,8 +389,47 @@ markdown# Roadmap Q1-<ano>
 
 ## Retrospectiva
 > Preenchido ao final do quarter pelo orchestrator
-4.2 Feature docs
-Para cada feature identificada no README, crie docs/features/<feature-slug>.md:
+
+`docs/roadmap/Q1-<ano-atual>.json` deve conter a mesma informação em formato estruturado para consumo dos agents.
+
+`docs/project/platform-registry.md`:
+markdown# Platform Registry
+
+## Objetivo
+<inventário humano das plataformas e recursos criados no bootstrap>
+
+## Recursos por plataforma
+| Plataforma | Tipo de recurso | Nome | URL | ID/Slug/Ref | Ambiente | Status | Observações |
+|-----------|------------------|------|-----|-------------|----------|--------|-------------|
+| Linear | Project | <nome> | <url> | <id> | n/a | active | <obs> |
+| Notion | Root page | Spot3 | <url> | <id> | n/a | active | <obs> |
+| Supabase | Project | <nome> | <url> | <project-ref> | prod/staging | active | <obs> |
+| Railway | Project/Service | <nome> | <url> | <id> | staging/prod | active | <obs> |
+| Render | Service | <nome> | <url> | <id> | <env> | not-used/active | <obs> |
+
+## Campos obrigatórios do registro
+- Ferramenta / plataforma
+- Workspace, team, account ou organização
+- Tipo de recurso
+- Nome do recurso
+- URL de dashboard/localização
+- IDs, refs, slugs ou UUIDs necessários para localizar o recurso
+- Nome do projeto, app, serviço, banco, ambiente ou página
+- Nome e URL do repositório integrado, quando houver
+- Região, ambiente e status
+- Notas operacionais e racional de fallback, quando aplicável
+
+**Nunca** registre secrets, tokens, senhas, connection strings completas ou credenciais sensíveis nesse arquivo.
+
+`docs/project/platform-registry.json` deve conter a mesma informação em formato estruturado para consumo dos agents.
+
+4.2 Docs de feature (local: `.json` + `.md`)
+Para cada feature identificada no README, crie:
+
+- `docs/features/<feature-slug>.json`
+- `docs/features/<feature-slug>.md`
+
+`docs/features/<feature-slug>.md`:
 markdown# Feature: <Nome da Feature>
 
 ## Objetivo
@@ -330,9 +467,13 @@ markdown# Feature: <Nome da Feature>
 
 ## Status
 Backlog | In Progress | QA | Done
+
+`docs/features/<feature-slug>.json` deve conter a mesma informação em formato estruturado para consumo dos agents.
+
 4.3 ADRs (Architecture Decision Records)
-Crie docs/adr/README.md explicando o padrão e docs/adr/001-stack-selection.md registrando a **STACK FIXA DO PROJETO** como decisão baseline e, no README, apenas complementos (ORM/camada de dados sobre Supabase, módulos Supabase adotados, integrações externas).
-Template de ADR:
+Crie `docs/adr/README.json`, `docs/adr/README.md`, `docs/adr/001-stack-selection.json` e `docs/adr/001-stack-selection.md`, registrando a **STACK FIXA DO PROJETO** como decisão baseline. O `.md` deve ser legível; o `.json` deve preservar os mesmos campos de forma estruturada.
+
+Template de ADR (`.md`):
 markdown# ADR-<número>: <título>
 
 **Data**: <data>
@@ -347,9 +488,11 @@ markdown# ADR-<número>: <título>
 ## Consequências
 **Positivas**: <benefícios>
 **Negativas**: <trade-offs aceitos>
-4.4 Templates
-Crie docs/templates/:
-pull_request_template.md:
+
+4.4 Templates locais
+Crie `docs/templates/pull_request_template.json` e `docs/templates/pull_request_template.md`.
+
+`docs/templates/pull_request_template.md`:
 markdown## Descrição
 <!-- O que foi feito e por quê -->
 
@@ -373,32 +516,27 @@ Closes: <LIN-ID>
 - [ ] Sem secrets ou dados sensíveis
 - [ ] Documentação atualizada se necessário
 - [ ] PR linkado à task no Linear
-agent_report_template.md:
-markdown# Relatório: <phase>-<setor>-<ticket-id>
 
-**Agente**: <nome do agente>
-**Task**: <LIN-ID> — <título da task>
-**Data**: <data>
-**Duração**: <tempo estimado de execução>
+O `.json` correspondente deve conter os mesmos campos em formato estruturado para apoio aos agents.
 
-## O que foi feito
-<descrição técnica objetiva>
+4.5 Reports de agents no Notion (sem arquivos locais)
+Todos os reports de agents devem ser escritos **somente** no Notion, usando a estrutura `Spot3 / 05 Agent Reports / <phase-group> / <quarter> / <ticket-id> / <phase>-<setor>`.
 
-## Arquivos Modificados
-- `<caminho>`: <o que mudou e por quê>
+Campos mínimos por report no Notion:
 
-## Decisões Técnicas
-<decisões não óbvias tomadas durante a implementação>
-
-## Testes
-- Unitários: <n> novos, <n> total, <cobertura>%
-- Integração: <passou/falhou/não aplicável>
-
-## Problemas Encontrados
-<obstáculos e como foram resolvidos>
-
-## Pendências
-<o que ficou fora do escopo desta task e deve ser registrado como nova task>
+- `Agent`
+- `Task`
+- `Date`
+- `Duration`
+- `Branch`
+- `Commit SHAs`
+- `PR URL` (quando aplicável)
+- `Summary`
+- `Files Modified`
+- `Technical Decisions`
+- `Tests`
+- `Problems Found`
+- `Pending Items`
 
 FASE 5 — TASKS NO LINEAR (via MCP)
 Use o MCP Server do Linear para criar a estrutura de tasks.
@@ -409,7 +547,7 @@ Antes de criar epics, milestones ou tasks, o agente deve criar **um novo** proje
 - **Associação a times**: inclua pelo menos um time do workspace (`addTeams` ou `setTeams`, conforme o MCP).
 - Opcional: `summary`, `description` em Markdown, datas, ícone/cor, `lead`, coerentes com o roadmap do quarter.
 - **Regra**: todos os milestones/Epics, issues e demais itens desta fase devem ser criados **dentro deste projeto** no Linear.
-- **Rastreabilidade**: documente o ID e/ou URL do projeto no `team-manifest.json` (amplie o JSON com um bloco `integrations.linear` ou equivalente, se necessário) e, no mínimo, cite o link no `docs/roadmap/Q<n>-<ano>.md`.
+- **Rastreabilidade**: documente o ID e/ou URL do projeto no `team-manifest.json` (amplie o JSON com um bloco `integrations.linear` ou equivalente, se necessário) e, no mínimo, cite o link no `docs/roadmap/Q<n>-<ano>.md`, mantendo `docs/roadmap/Q<n>-<ano>.json` pareado.
 
 5.0.1 Milestone e issues de **scaffold / plataforma** (obrigatório na primeira leva)
 Antes ou em paralelo às epics de feature de negócio, crie no **mesmo projeto** um milestone dedicado (ex.: **`[Q0] Platform scaffold`** ou **`[Q1] Repo & on-chain bootstrap`**) e as issues iniciais, para que o backlog reflita que **scaffold é development de primeira classe**. Exemplos mínimos (ajuste títulos ao padrão da seção 5.2):
@@ -420,11 +558,27 @@ Antes ou em paralelo às epics de feature de negócio, crie no **mesmo projeto**
 
 **Regra:** se o repositório ainda não tiver scaffold, a **próxima task acionável** no `/run development` deve ser, em geral, uma destas issues — e o resultado esperado é **código e arquivos reais no repo**, não apenas relatórios.
 
+5.0.2 Bootstrap das plataformas oficiais (obrigatório)
+No bootstrap, crie **do zero** os recursos operacionais nas plataformas oficiais do projeto e registre tudo localmente em:
+
+- `docs/project/platform-registry.json`
+- `docs/project/platform-registry.md`
+
+Regras por plataforma:
+
+- **Linear**: criar o projeto operacional novo e toda a estrutura de acompanhamento necessária dentro dele.
+- **Notion**: criar a estrutura raiz oficial `Spot3 / ...` e as páginas/pastas definidas em FASE 4.
+- **Supabase**: criar o projeto e o banco de dados do zero; registrar nome do projeto, project ref, região, URLs de dashboard e identificadores necessários para localização. Nunca registrar secrets.
+- **Railway**: criar do zero os recursos de staging e production; registrar nome do projeto, serviços, ambientes, URLs e IDs relevantes.
+- **Render**: manter como `not-used` por padrão no registro local. Só criar recurso no Render quando houver limitação comprovada do Railway; se isso ocorrer, documente o racional, o escopo da exceção e os identificadores correspondentes.
+
+O registro local de plataformas deve permitir que qualquer agent ou operador humano consiga localizar rapidamente os recursos corretos em cada plataforma sem precisar descobrir manualmente nomes, URLs ou refs.
+
 5.1 Crie as epics (modeladas como milestones no Linear)
 Para cada feature em docs/features/, crie um milestone que represente a Epic **no projeto criado em 5.0** com:
 
 Título: [Q1] <Nome da Feature>
-Descrição: conteúdo de docs/features/<feature-slug>.md
+Descrição: conteúdo de `docs/features/<feature-slug>.md` (mantendo `docs/features/<feature-slug>.json` como par estruturado para agents)
 Labels: epic, q1-<ano>
 Todas as tasks da feature devem ser vinculadas ao milestone correspondente.
 
@@ -479,20 +633,20 @@ Status inicial: Backlog
 FASE 6 — WORKFLOW DE DESENVOLVIMENTO, SKILLS E HOOKS
 Este é o workflow que será executado preferencialmente pelo comando `/run`, usando o orchestrator como coordenador de cada ciclo. Materialize-o em quatro camadas complementares:
 
-- `docs/workflow.md`: documentação humana do processo (inclui secção **Git: branch por task e commits na branch**).
+- `docs/workflow.md`: documentação humana do processo (inclui secção **Git: branch por task e commits na branch**) e deve ter par `docs/workflow.json` para consumo dos agents.
 - `AGENTS.md`: resumo operacional global para agentes.
 - `.cursor/agents/*.md`: prompts especializados por agente.
 - `.cursor/skills/`: workflows reutilizáveis do orchestrator e dos quality gates.
 
 Não use `.github/workflows/` para representar workflows do Cursor; essa pasta é exclusiva de CI/CD do repositório.
 
-**Reforço — Git no `/run`:** o fluxo automático de planning e development **não** é considerado completo para uma issue enquanto, com `.git` presente, faltar branch dedicada, commit na branch correta ou registro de branch/SHA nos relatórios — ver bloco **Git — branch por task** no início deste documento e `orchestrator-cycle` / hooks.
+**Reforço — Git no `/run`:** o fluxo automático de planning e development **não** é considerado completo para uma issue enquanto, com `.git` presente, faltar branch dedicada, commit na branch correta ou registro de branch/SHA nos reports do Notion — ver bloco **Git — branch por task** no início deste documento e `orchestrator-cycle` / hooks.
 
 6.0 Hooks obrigatórios para automação contínua do agent loop
 Crie hooks de projeto em `.cursor/hooks.json` e scripts em `.cursor/hooks/`.
 
 - Use caminhos relativos ao root do repositório (ex.: `.cursor/hooks/loop-stop.sh`).
-- Use `subagentStop` para continuar o fluxo após conclusão de subagentes quando houver follow-up automático; inclua lembrete de **branch por issue** e **commits + SHA nos relatórios** quando aplicável.
+- Use `subagentStop` para continuar o fluxo após conclusão de subagentes quando houver follow-up automático; inclua lembrete de **branch por issue** e **commits + SHA nos reports do Notion** quando aplicável.
 - Use `stop` para reabrir o próximo passo do loop quando fizer sentido; antes de encerrar, verificar disciplina Git se o ciclo alegou conclusão de implementação.
 - Configure `loop_limit` explicitamente para evitar loops infinitos.
 - Use `failClosed: true` apenas em hooks de segurança/política que realmente devam bloquear a execução.
@@ -509,12 +663,12 @@ MÓDULO 0 — COMANDOS DE ENTRADA
    - não houver task desbloqueada
    - houver bloqueio ou ambiguidade que exija intervenção humana
    - faltar doc/rule/contexto essencial
-   - faltar relatório de planning para a fase `development` (exceto quando a própria issue for estritamente de scaffold e o planning estiver explícito na descrição da task + ADR — preferir sempre `planning-*` canônico)
+   - faltar report de planning no Notion para a fase `development` (exceto quando a própria issue for estritamente de scaffold e o planning estiver explícito na descrição da task + ADR — preferir sempre `planning-*` canônico)
    - o usuário interromper explicitamente
    - **NÃO** use “repositório sem scaffold” como motivo para pular implementação: **implemente o scaffold** quando for a issue selecionada.
 5. Regras por modo:
-   - `planning`: cria ou faz checkout da **branch da issue**; gera ou atualiza relatórios `planning-*` em `docs/reports/` (com **nome da branch** e **SHA** após commit) e artefatos de preparação; **NUNCA** move tasks para `Done`
-   - `development`: cria ou faz checkout da **branch da issue** (trocar de branch ao trocar de issue); **executa implementação real** ( código, contratos, CI, configs); commits **somente** nessa branch; exige planning correspondente quando a issue for de feature; **issues de scaffold/plataforma** são implementação válida e devem produzir arquivos executáveis no repo; relatórios de execução/quality gate com branch e SHA; ao concluir, faz **push** da branch, abre **PR**, move a issue para **`Code Review`** e devolve a **URL do PR**
+   - `planning`: cria ou faz checkout da **branch da issue**; gera ou atualiza reports `planning-*` no Notion (com **nome da branch** e **SHA** após commit) e artefatos de preparação; **NUNCA** move tasks para `Done`
+   - `development`: cria ou faz checkout da **branch da issue** (trocar de branch ao trocar de issue); **executa implementação real** ( código, contratos, CI, configs); commits **somente** nessa branch; exige planning correspondente quando a issue for de feature; **issues de scaffold/plataforma** são implementação válida e devem produzir arquivos executáveis no repo; reports de execução/quality gate no Notion com branch e SHA; ao concluir, faz **push** da branch, abre **PR**, move a issue para **`Code Review`** e devolve a **URL do PR**
    - padrão (sem argumento): executa `planning` antes de `development`
 `/orchestrator`:
 1. É usado para triagem, kickoff, replanejamento, diagnóstico e consolidação manual.
@@ -531,7 +685,7 @@ ORCHESTRATOR:
 4. Identifique os agentes necessários para a task (via labels)
 5. Distribua a task para cada agente responsável com contexto:
    - Link da task no Linear
-   - Conteúdo de docs/features/<feature>.md
+   - Conteúdo estruturado de `docs/features/<feature>.json` (e `docs/features/<feature>.md` quando a leitura humana ajudar)
    - Regras de negócio relevantes de .cursor/rules/features/<feature>.mdc
    - Dependências técnicas de outras tasks já concluídas
 MÓDULO 2 — SETUP DE AMBIENTE (Executado por cada agente)
@@ -550,7 +704,7 @@ CADA AGENTE RESPONSÁVEL:
    - **Proibido** acumular trabalho de outra issue nesta branch sem acordo documentado
 3. Atualize o status da task no Linear para "In Progress"
 4. Confirme setup local: dependências instaladas, variáveis de ambiente configuradas
-5. **Antes de entregar o slice ou encerrar o ciclo da issue:** `git add` / `git commit` na **branch desta issue**; mensagem Conventional; corpo com id do ticket (ex.: `SPO-41`). Planejadores e QA registram branch + SHA nos relatórios em `docs/reports/`.
+5. **Antes de entregar o slice ou encerrar o ciclo da issue:** `git add` / `git commit` na **branch desta issue**; mensagem Conventional; corpo com id do ticket (ex.: `SPO-41`). Planejadores e QA registram branch + SHA nos reports do Notion.
 6. Se a issue tiver implementação concluída no ciclo atual: fazer **push** da branch, abrir **PR**, mover a task para **`Code Review`** e registrar/devolver a **URL do PR**; **não** marcar `Done` nesta etapa.
 MÓDULO 3 — ESTRATÉGIA DE TESTES ANTES DA IMPLEMENTAÇÃO (Executado pelo QA Agent)
 QA AGENT — OBRIGATÓRIO ANTES DE QUALQUER IMPLEMENTAÇÃO:
@@ -565,10 +719,10 @@ QA AGENT — OBRIGATÓRIO ANTES DE QUALQUER IMPLEMENTAÇÃO:
    - Use o padrão de nomenclatura: test_<comportamento>_quando_<condição>_deve_<resultado>
 3. Se `TDD` estiver selecionado em `project.engineering_patterns.testing`, confirme que os testes relevantes estão falhando antes da implementação (red phase)
    - SE algum teste passou sem implementação: revise o teste (pode estar incorreto)
-   - SE `TDD` **não** estiver selecionado para a task/projeto, registre no relatório do QA qual estratégia de validação antecede a implementação
+   - SE `TDD` **não** estiver selecionado para a task/projeto, registre no report do QA no Notion qual estratégia de validação antecede a implementação
 4. Commite os testes **na branch desta issue** com: test(qa): add unit tests for <feature> (corpo: referência ao ticket, ex. `SPO-32`)
 5. Notifique os agentes de implementação que podem iniciar o desenvolvimento
-6. Documente os cenários de teste em docs/features/<feature>.md
+6. Documente os cenários de teste em `docs/features/<feature>.json` e `docs/features/<feature>.md`
 MÓDULO 4 — IMPLEMENTAÇÃO PARALELA
 AGENTES DE IMPLEMENTAÇÃO (Backend, Frontend, DevOps, Blockchain):
 Executam em paralelo após sinal do QA Agent quando o escopo da task permitir; **issues de scaffold** podem ter o QA definindo apenas critérios de “smoke test”/validação de build até a estratégia completa de testes estar disponível.
@@ -699,18 +853,16 @@ STAGE 5 — Deploy Produção (apenas em main, após aprovação manual):
 - Notificação de sucesso/falha para o orchestrator
 MÓDULO 7 — RELATÓRIOS E FECHAMENTO
 TODOS OS AGENTES — ao finalizar sua parte:
-1. Gere seu relatório individual usando o template em docs/templates/agent_report_template.md
-2. Inclua no relatório (quando Git estiver em uso): **branch da issue**, **SHA do commit** (ou commits) que contém o trabalho descrito, e id do ticket Linear.
-3. Salve em: docs/reports/<quarter>-<feature>-<setor>-<LIN-ID>.md
-   Exemplo: docs/reports/Q1-AUTH-BE-LIN-42.md
-4. Se a entrega gerou implementação/código/config executável: garanta **push** da branch, **PR** aberto e mova a subtask para **`Code Review`**; se não houver implementação, siga a política do fluxo sem usar `Done` de forma indevida
-5. Notifique o orchestrator
+1. Gere seu report individual **somente no Notion** em `Spot3 / 05 Agent Reports / <phase-group> / <quarter> / <ticket-id> / <phase>-<setor>`
+2. Inclua no report (quando Git estiver em uso): **branch da issue**, **SHA do commit** (ou commits) que contém o trabalho descrito, id do ticket Linear e **PR URL** quando aplicável.
+3. Se a entrega gerou implementação/código/config executável: garanta **push** da branch, **PR** aberto e mova a subtask para **`Code Review`**; se não houver implementação, siga a política do fluxo sem usar `Done` de forma indevida
+4. Notifique o orchestrator
 
 ORCHESTRATOR — após receber confirmação de todos os agentes:
 1. Verifique se todos os agentes finalizaram
-2. Leia todos os relatórios individuais da task
-3. Compile em relatório único: docs/reports/<quarter>-<feature>-LIN-<ID>-final.md
-   Estrutura do relatório compilado:
+2. Leia todos os reports individuais da task no Notion
+3. Compile em report único no Notion: `Spot3 / 05 Agent Reports / 04 Closeout / <quarter> / <ticket-id> / final-closeout`
+   Estrutura do report compilado:
    - Resumo executivo (2-3 parágrafos)
    - **Branch e SHAs** (rastreabilidade Git da task)
    - O que foi implementado
@@ -719,19 +871,19 @@ ORCHESTRATOR — após receber confirmação de todos os agentes:
    - Problemas encontrados e resoluções
    - Pendências identificadas (novas tasks a criar)
    - Arquivos modificados (consolidado)
-4. Delete os relatórios individuais dos agentes
-5. Garanta **push** da branch da issue, abra **PR** com o template do repositório, mova a task principal para **`Code Review`** e devolva/registe a **URL do PR**
-6. SE houver pendências identificadas nos relatórios:
+4. Garanta **push** da branch da issue, abra **PR** com o template do repositório, mova a task principal para **`Code Review`** e devolva/registe a **URL do PR**
+5. SE houver pendências identificadas nos reports:
    - Crie novas tasks no Linear com as pendências documentadas
    - Adicione-as ao backlog com prioridade adequada
-7. Atualize docs/features/<feature>.md com status "Code Review" e link para o relatório final / PR quando aplicável
-8. Verifique se a feature completa está pronta para fechamento real (tasks revisadas/mergeadas conforme política)
+6. Atualize `docs/features/<feature>.json` e `docs/features/<feature>.md` com status "Code Review" e link para o report final / PR quando aplicável
+7. Verifique se a feature completa está pronta para fechamento real (tasks revisadas/mergeadas conforme política)
    - SE sim: atualize o milestone/Epic no Linear para "Done"
-   - Atualize docs/roadmap/<quarter>.md marcando a feature como concluída
-9. Inicie o próximo ciclo a partir do Módulo 1
+   - Atualize `docs/roadmap/<quarter>.json` e `docs/roadmap/<quarter>.md` marcando a feature como concluída
+8. Inicie o próximo ciclo a partir do Módulo 1
 
 FASE 7 — ESTRUTURA DE CI/CD
 Esta fase trata exclusivamente dos pipelines de CI/CD do projeto. Não confunda esses arquivos com workflows do Cursor.
+**Política de deploy:** usar **Railway** como plataforma padrão para **staging** e **production**. Só introduzir **Render** se houver limitação comprovada do Railway para alguma aplicação ou serviço do projeto; nesse caso, documente explicitamente o racional e o escopo da exceção.
 Crie os arquivos de workflow conforme a plataforma CI/CD identificada no README.
 Para GitHub Actions, crie .github/workflows/:
 ci.yml — Executado em todo pull request:
@@ -792,12 +944,12 @@ Estrutura de arquivos:
 - [ ] .cursor/rules/global.mdc criado
 - [ ] .cursor/rules/<setor>.mdc para cada setor
 - [ ] .cursor/rules/features/<feature>.mdc para cada feature
-- [ ] docs/features/<feature>.md para cada feature
-- [ ] docs/roadmap/Q<n>-<ano>.md criado
-- [ ] docs/adr/001-stack-selection.md criado
-- [ ] docs/templates/pull_request_template.md criado
-- [ ] docs/templates/agent_report_template.md criado
-- [ ] docs/workflow.md documentando o workflow completo
+- [ ] `docs/features/<feature>.json` e `docs/features/<feature>.md` para cada feature
+- [ ] `docs/roadmap/Q<n>-<ano>.json` e `docs/roadmap/Q<n>-<ano>.md` criados
+- [ ] `docs/project/platform-registry.json` e `docs/project/platform-registry.md` criados
+- [ ] `docs/adr/001-stack-selection.json` e `docs/adr/001-stack-selection.md` criados
+- [ ] `docs/templates/pull_request_template.json` e `docs/templates/pull_request_template.md` criados
+- [ ] `docs/workflow.json` e `docs/workflow.md` documentando o workflow completo
 - [ ] .github/workflows/ (ou equivalente) com ci.yml, deploy-staging.yml, deploy-prod.yml
 - [ ] docker-compose.test.yml criado
 - [ ] .env.example com todas as variáveis necessárias (sem valores)
@@ -809,11 +961,20 @@ Linear:
 - [ ] Todos os campos obrigatórios preenchidos
 - [ ] Nomenclatura seguindo o padrão definido
 
+Plataformas:
+- [ ] Recursos oficiais criados **do zero** nas plataformas necessárias do bootstrap
+- [ ] Estrutura raiz do Notion criada e localizada em `Spot3 / ...`
+- [ ] Projeto e banco no Supabase criados e identificáveis sem secrets no registro local
+- [ ] Staging e production no Railway criados e identificáveis no registro local
+- [ ] Render ausente por padrão ou documentado como fallback com racional explícito
+- [ ] `docs/project/platform-registry.json` e `docs/project/platform-registry.md` preenchidos com nomes, URLs, IDs/refs, ambientes e integrações relevantes
+
 Documentação:
 - [ ] README.md referencia a estrutura de docs/, `AGENTS.md` e artefatos compartilhados do Cursor
 - [ ] AGENTS.md explica a diferença entre `/run` e `/orchestrator`, incluindo os modos `planning` e `development`
-- [ ] docs/workflow.md explica o processo para novos contribuidores e como ele se relaciona com `/run`, `/orchestrator`, skills/hooks/subagents
-- [ ] CONTRIBUTING.md criado com guia de contribuição
+- [ ] `docs/workflow.json` e `docs/workflow.md` explicam o processo para novos contribuidores e como ele se relaciona com `/run`, `/orchestrator`, skills/hooks/subagents
+- [ ] Estrutura definitiva do Notion criada, incluindo `05 Agent Reports`, e sem `docs/reports/` local
+- [ ] `CONTRIBUTING.json` e `CONTRIBUTING.md` criados com guia de contribuição
 Após validar a checklist, informe ao usuário:
 
 Resumo do que foi criado

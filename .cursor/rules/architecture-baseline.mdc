@@ -1,0 +1,42 @@
+---
+description: Baseline arquitetural única do repositório — os agents consomem essas decisões e não as reescolhem por task
+alwaysApply: true
+---
+
+## Fonte de verdade
+
+- `team-manifest.json` → `project.engineering_patterns` e `project.architecture_governance`
+- `docs/adr/002-architecture-baseline.md`
+- `PROJECT.md` para contexto de domínio e restrições de produto
+
+## Regra principal
+
+- `/initialize` define e congela a baseline arquitetural durante o bootstrap.
+- Depois disso, `/run`, `orchestrator` e specialists **consomem** a baseline; não devem reinterpretar arquitetura durante execução normal de tasks.
+- Se uma task parecer exigir mudança de baseline, **pare e escale** em vez de improvisar.
+
+## Baseline atual
+
+- Aplicação: `Clean Architecture` + `DDD-lite` + modular monolith inicial
+- Backend: `Hexagonal`, `Repository`, `application services`, domínio isolado de `Fastify` e `Supabase`
+- Frontend: `Atomic Design` para UI compartilhada + composição `feature-first` para páginas e fluxos
+- Styling: `CSS Modules + design tokens`
+- Testes: `QA-first`; `TDD` obrigatório em domínio financeiro, locking, settlement e contratos
+- Blockchain: `checks-effects-interactions`, `pull over push`, `Hardhat` local separado de `Base`
+
+## Proibições padrão
+
+- Não trocar silenciosamente `CSS Modules` por `styled-components`, `Tailwind` ou outra stack de styling
+- Não abandonar `Clean Architecture` / `Hexagonal` / `Atomic Design` / política de `TDD` em uma task isolada
+- Não introduzir novo padrão estrutural só por preferência pessoal ou conveniência momentânea
+
+## Quando escalar
+
+- Quando a baseline não cobrir uma decisão necessária
+- Quando segurança, compliance ou nova restrição técnica entrarem em conflito com a baseline
+- Quando o usuário pedir revisão explícita da arquitetura
+
+Nesses casos:
+
+1. Escale ao `orchestrator` e ao usuário.
+2. Atualize `team-manifest.json`, o ADR correspondente e as rules afetadas antes de continuar.

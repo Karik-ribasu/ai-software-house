@@ -1,0 +1,17 @@
+---
+description: Feature — sessões de playback e cálculo de uso (Spot3)
+alwaysApply: false
+---
+
+## Regras de negócio (PROJECT.md)
+
+- RN-PB-001: Cada interação de play cria/atualiza sessão; fim em pause ou end.
+- RN-PB-002: `seconds_played = end_time - start_time`; se abaixo do **mínimo** (ex.: 10s), ignorar para cobrança.
+- RN-PB-003: `amount = seconds_played * rate` com **$0.00003/s**.
+- RN-PB-004: Distribuição **user-centric**: apenas artistas efetivamente ouvidos recebem crédito no ledger.
+- RN-PB-005: **Sem** interação blockchain durante playback.
+
+## Critérios de implementação
+
+- APIs e modelo de dados devem suportar sessões concorrentes conforme política de anti-fraude.
+- Performance: operações de play/pause devem ser off-chain e de baixa latência.

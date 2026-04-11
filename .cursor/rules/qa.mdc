@@ -1,0 +1,26 @@
+---
+description: QA — testes, cobertura, fixtures, qualidade
+alwaysApply: false
+globs:
+  - "**/*.test.ts"
+  - "**/*.spec.ts"
+  - "**/test/**"
+  - "**/tests/**"
+---
+
+## Estrutura
+
+- Arrange / Act / Assert; testes independentes (sem ordem implícita)
+- Nomenclatura: `test_<comportamento>_quando_<condição>_deve_<resultado>`
+- Factories/fixtures para dados de domínio (playback, ledger, saldos)
+
+## Cobertura
+
+- Meta: `team-manifest.json` → `workflow.min_coverage`
+- Critérios de aceite devem mapear para testes ou verificações documentadas no quality gate
+
+## Camadas
+
+- Unitário: domínio puro e utilitários
+- Integração: API + DB mock ou container; contratos Hardhat em `dev/contracts`
+- E2E: quando stack Playwright/Cypress existir, fluxos críticos de usuário

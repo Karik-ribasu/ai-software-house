@@ -1,0 +1,16 @@
+---
+description: Feature — batch payouts on-chain (Spot3)
+alwaysApply: false
+---
+
+## Regras de negócio (PROJECT.md)
+
+- RN-PO-001: Agregar saldos não pagos por artista antes de enviar à chain.
+- RN-PO-002: Execução: `batchPayout(artists[], amounts[])` (ou equivalente no contrato).
+- RN-PO-003: Atualizar ledger `pending|processing` → `paid` após confirmação on-chain.
+- RN-PO-004: Disparo periódico (ex.: 5–15 min) e/ou ao atingir **threshold** mínimo.
+
+## On-chain
+
+- Hardhat para dev/testes; Base para produção.
+- Gas e limites de batch devem ser considerados no desenho da transação.

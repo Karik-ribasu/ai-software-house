@@ -1,0 +1,15 @@
+---
+description: Feature — ledger financeiro e estados de liquidação (Spot3)
+alwaysApply: false
+---
+
+## Regras de negócio (PROJECT.md)
+
+- RN-LG-001: Registrar entradas com `user_id`, `artist_id`, `track_id`, `seconds_played`, `amount`.
+- RN-LG-002: Status: `pending` → `processing` → `paid`.
+- RN-LG-003: Ledger habilita auditoria, reconciliação e agregação para batch payout.
+
+## Implementação
+
+- Imutabilidade lógica: correções via lançamentos compensatórios, não apagar histórico (salvo política explícita futura).
+- Índices/agregações para `SUM(amount) GROUP BY artist_id` em linhas elegíveis a payout.
