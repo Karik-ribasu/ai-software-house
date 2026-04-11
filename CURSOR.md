@@ -30,7 +30,8 @@ A stack abaixo é **fixa**. Não substitua, não reinterprete e não troque por 
 - **Antes** de alterar arquivos para a issue atual: sincronizar a branch default se houver `remote`; criar ou fazer **checkout** da branch da issue.
 - **Todo** commit relacionado à issue fica **nessa branch**; corpo do commit referencia o ticket (ex.: `SPO-41`).
 - Ao encerrar um ciclo de **planning** ou **development** para a issue: árvore **commitada**; relatórios em `docs/reports/` (`planning-*`, `execution-*`, `quality-gate-*`, closeout) registram **nome da branch** e **SHA(s)**.
-- **Não** marcar issue de implementação como `Done` com mudanças só na working tree e sem commit na branch da task, salvo **bloqueio documentado** (ex.: ambiente sem Git).
+- Ao encerrar uma issue com implementação concluída e quality gate aceitável: fazer **push** da branch, abrir **PR** com `docs/templates/pull_request_template.md`, mover a task do Linear para **`Code Review`** e informar/registrar a **URL do PR**.
+- **Não** marcar issue de implementação como `Done` com mudanças só na working tree, sem commit na branch da task, sem **push**, sem **PR** ou sem passagem por **`Code Review`**, salvo **bloqueio documentado**.
 - Detalhe operacional canônico: `docs/workflow.md`, skills `.cursor/skills/planning-loop` e `.cursor/skills/development-loop`, quality gate e hooks em `.cursor/hooks/`.
 
 PADRÕES DE PROJETO E DECISÃO ARQUITETURAL (obrigatórios)
@@ -185,7 +186,7 @@ Suas regras de código estão em `.cursor/rules/<setor>.mdc`.
 ## Report Format
 Use o template em docs/templates/agent_report_template.md
 Crie os seguintes arquivos:
-`.cursor/agents/run.md` — Comando/fachada principal chamado via `/run`. Deve suportar: `/run planning` para planejamento documental sem mover tasks para `Done`, `/run development` para implementação usando relatórios de planning como pré-requisito, e `/run` sem argumento para executar `planning -> development` em sequência quando isso for honesto e possível. Deve **impor branch por issue e commits na branch** quando `.git` existir (coerente com `docs/workflow.md` e o bloco Git no início de CURSOR.md).
+`.cursor/agents/run.md` — Comando/fachada principal chamado via `/run`. Deve suportar: `/run planning` para planejamento documental sem mover tasks para `Done`, `/run development` para implementação usando relatórios de planning como pré-requisito, e `/run` sem argumento para executar `planning -> development` em sequência quando isso for honesto e possível. Deve **impor branch por issue e commits na branch** quando `.git` existir, e ao concluir implementação deve **pushar a branch, abrir PR, mover a issue para `Code Review` e retornar a URL do PR**.
 `.cursor/agents/orchestrator.md` — Orquestrador principal. Não implementa nada. Lê backlog do Linear, distribui tasks, monitora progresso, compila relatórios finais e fecha tasks.
 `.cursor/agents/backend.md` — Especialista em API, lógica de negócio, banco de dados, autenticação, performance de queries e segurança de endpoints.
 `.cursor/agents/frontend.md` — Especialista em UI/UX, componentes, gerenciamento de estado, integração com APIs, acessibilidade e responsividade.
@@ -199,7 +200,7 @@ Use `.cursor/skills/` para workflows reutilizáveis do agent loop. Cada skill de
 
 Crie no mínimo:
 `.cursor/skills/planning-loop/SKILL.md` — loop de planning: seleção da próxima task acionável para planejamento, **branch por issue + commits na branch**, geração de relatórios `planning-*` (com branch e SHA) e parada honesta sem mover tasks para `Done`
-`.cursor/skills/development-loop/SKILL.md` — loop de development: **branch por issue + commits na branch**, implementação a partir de planning existente, com quality gate (incl. evidência Git) e avanço honesto do backlog
+`.cursor/skills/development-loop/SKILL.md` — loop de development: **branch por issue + commits na branch**, implementação a partir de planning existente, com quality gate (incl. evidência Git), **push da branch, abertura de PR, avanço para `Code Review`** e retorno honesto da URL do PR
 `.cursor/skills/orchestrator-cycle/SKILL.md` — seleção de task, delegação, consolidação de contexto e avanço do ciclo
 `.cursor/skills/linear-bootstrap/SKILL.md` — criação do projeto Linear, milestones/Epics e tasks iniciais
 `.cursor/skills/quality-gate/SKILL.md` — validação de testes, cobertura, critérios de aceite e integração
@@ -248,6 +249,7 @@ alwaysApply: true
 - Use o template em docs/templates/pull_request_template.md
 - SEMPRE inclua: descrição, tipo de mudança, testes realizados, checklist
 - SEMPRE ligue o PR à task no Linear
+- Ao concluir uma task implementada via `/run`: branch **pushada**, PR **aberto**, task em **`Code Review`** e **URL do PR** devolvida ao usuário
 
 ## Qualidade
 - Cobertura mínima de testes: 90%
@@ -512,7 +514,7 @@ MÓDULO 0 — COMANDOS DE ENTRADA
    - **NÃO** use “repositório sem scaffold” como motivo para pular implementação: **implemente o scaffold** quando for a issue selecionada.
 5. Regras por modo:
    - `planning`: cria ou faz checkout da **branch da issue**; gera ou atualiza relatórios `planning-*` em `docs/reports/` (com **nome da branch** e **SHA** após commit) e artefatos de preparação; **NUNCA** move tasks para `Done`
-   - `development`: cria ou faz checkout da **branch da issue** (trocar de branch ao trocar de issue); **executa implementação real** ( código, contratos, CI, configs); commits **somente** nessa branch; exige planning correspondente quando a issue for de feature; **issues de scaffold/plataforma** são implementação válida e devem produzir arquivos executáveis no repo; relatórios de execução/quality gate com branch e SHA
+   - `development`: cria ou faz checkout da **branch da issue** (trocar de branch ao trocar de issue); **executa implementação real** ( código, contratos, CI, configs); commits **somente** nessa branch; exige planning correspondente quando a issue for de feature; **issues de scaffold/plataforma** são implementação válida e devem produzir arquivos executáveis no repo; relatórios de execução/quality gate com branch e SHA; ao concluir, faz **push** da branch, abre **PR**, move a issue para **`Code Review`** e devolve a **URL do PR**
    - padrão (sem argumento): executa `planning` antes de `development`
 `/orchestrator`:
 1. É usado para triagem, kickoff, replanejamento, diagnóstico e consolidação manual.
@@ -549,6 +551,7 @@ CADA AGENTE RESPONSÁVEL:
 3. Atualize o status da task no Linear para "In Progress"
 4. Confirme setup local: dependências instaladas, variáveis de ambiente configuradas
 5. **Antes de entregar o slice ou encerrar o ciclo da issue:** `git add` / `git commit` na **branch desta issue**; mensagem Conventional; corpo com id do ticket (ex.: `SPO-41`). Planejadores e QA registram branch + SHA nos relatórios em `docs/reports/`.
+6. Se a issue tiver implementação concluída no ciclo atual: fazer **push** da branch, abrir **PR**, mover a task para **`Code Review`** e registrar/devolver a **URL do PR**; **não** marcar `Done` nesta etapa.
 MÓDULO 3 — ESTRATÉGIA DE TESTES ANTES DA IMPLEMENTAÇÃO (Executado pelo QA Agent)
 QA AGENT — OBRIGATÓRIO ANTES DE QUALQUER IMPLEMENTAÇÃO:
 1. Receba do orchestrator:
@@ -700,7 +703,7 @@ TODOS OS AGENTES — ao finalizar sua parte:
 2. Inclua no relatório (quando Git estiver em uso): **branch da issue**, **SHA do commit** (ou commits) que contém o trabalho descrito, e id do ticket Linear.
 3. Salve em: docs/reports/<quarter>-<feature>-<setor>-<LIN-ID>.md
    Exemplo: docs/reports/Q1-AUTH-BE-LIN-42.md
-4. Atualize o status da sua subtask no Linear para "Done"
+4. Se a entrega gerou implementação/código/config executável: garanta **push** da branch, **PR** aberto e mova a subtask para **`Code Review`**; se não houver implementação, siga a política do fluxo sem usar `Done` de forma indevida
 5. Notifique o orchestrator
 
 ORCHESTRATOR — após receber confirmação de todos os agentes:
@@ -717,12 +720,12 @@ ORCHESTRATOR — após receber confirmação de todos os agentes:
    - Pendências identificadas (novas tasks a criar)
    - Arquivos modificados (consolidado)
 4. Delete os relatórios individuais dos agentes
-5. Atualize o status da task principal no Linear para "Done"
+5. Garanta **push** da branch da issue, abra **PR** com o template do repositório, mova a task principal para **`Code Review`** e devolva/registe a **URL do PR**
 6. SE houver pendências identificadas nos relatórios:
    - Crie novas tasks no Linear com as pendências documentadas
    - Adicione-as ao backlog com prioridade adequada
-7. Atualize docs/features/<feature>.md com status "Done" e link para o relatório final
-8. Verifique se a feature completa está done (todas as tasks do milestone/Epic concluídas)
+7. Atualize docs/features/<feature>.md com status "Code Review" e link para o relatório final / PR quando aplicável
+8. Verifique se a feature completa está pronta para fechamento real (tasks revisadas/mergeadas conforme política)
    - SE sim: atualize o milestone/Epic no Linear para "Done"
    - Atualize docs/roadmap/<quarter>.md marcando a feature como concluída
 9. Inicie o próximo ciclo a partir do Módulo 1
